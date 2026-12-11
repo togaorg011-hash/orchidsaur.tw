@@ -1,9 +1,10 @@
 /* 蘭獸網站：內容載入器
    把 content/ 資料夾裡的 JSON 內容檔讀進來，顯示在 01 起源傳說、03 冒險足跡、04 生態圖鑑。
    （02 天賦鑑定的題目在 content/personality.json，由 index.html 自己讀取）
-   一般更新內容只需要改 content/*.json（或用後台），不需要改這支檔案。 */
+   一般更新內容用後台（orchidsaur.tw/admin）修改；後台存過的內容會優先使用，
+   content/*.json 是最初的內容，也是後台還沒改過時的備用版本。 */
 (function () {
-  var FILES = { origin: 'content/origin.json', journey: 'content/journey.json', science: 'content/science.json' };
+  var FILES = { origin: 'origin', journey: 'journey', science: 'science' };
   var LANGS = ['zh', 'en', 'ja'];
 
   /* 取得指定語言的文字；該語言沒填的話，先用中文頂替 */
@@ -14,8 +15,9 @@
   }
 
   /* 內文小寫法（Markdown）轉成網頁：### 小標、- 清單、1. 編號清單、> 引言、**粗體**、*斜體*、[文字](網址) */
+  function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function inline(t) {
-    return t
+    return escHtml(t)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/\*(.+?)\*/g, '<i>$1</i>')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -46,9 +48,9 @@
   function buildItems(list, lang) {
     return list.map(function (it) {
       var photos = (it.photos || []).map(function (p) {
-        return { src: p.src, cap: pick(p.caption, lang), focus: p.focus || '', ai: !!p.ai };
+        return { src: escHtml(p.src), cap: escHtml(pick(p.caption, lang)), focus: escHtml(p.focus || ''), ai: !!p.ai };
       });
-      return [pick(it.title, lang), pick(it.summary, lang), md(pick(it.body, lang)), it.date || '', photos, it.lat == null ? null : it.lat, it.lng == null ? null : it.lng];
+      return [escHtml(pick(it.title, lang)), escHtml(pick(it.summary, lang)), md(pick(it.body, lang)), escHtml(it.date || ''), photos, it.lat == null ? null : it.lat, it.lng == null ? null : it.lng];
     });
   }
 
@@ -68,17 +70,39 @@
     return window.orchidSB.fetchApproved().catch(function (e) { console.warn('投稿載入失敗', e); return []; });
   }
 
-  function loadQuiz() {
-    return fetch('content/quiz.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+  /* 後台改過的內容存在資料庫（/api/content）；還沒改過的區塊，用 content/ 資料夾裡的 JSON */
+  var apiContent = fetch('/api/content', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { return (d && d.content) || {}; })
+    .catch(function () { return {}; });
+  function getContent(key) {
+    return apiContent.then(function (c) {
+      if (c[key]) return c[key];
+      return fetch('content/' + key + '.json', { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('content/' + key + '.json ' + r.status);
+        return r.json();
+      });
+    });
   }
+  window.orchidContent = getContent;
+
+  function loadQuiz() {
+    return getContent('quiz').catch(function () { return []; });
+  }
+
+  /* 瀏覽統計：只送「目前語言」，不送任何個人資料 */
+  function sendStat(path, lang) {
+    try {
+      fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: lang }), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.orchidStat = sendStat;
+  setTimeout(function () { sendStat('hit', window.currentLangForStats ? window.currentLangForStats() : 'zh'); }, 800);
 
   function load() {
     var keys = Object.keys(FILES);
     return Promise.all([loadQuiz(), loadSubmissions()]).then(function (r) { window.orchidQuiz = r[0]; window.orchidStoryRows = r[1]; }).then(function () { return Promise.all(keys.map(function (k) {
-      return fetch(FILES[k], { cache: 'no-cache' }).then(function (r) {
-        if (!r.ok) throw new Error(FILES[k] + ' ' + r.status);
-        return r.json();
-      });
+      return getContent(k);
     })); }).then(function (res) {
       keys.forEach(function (k, n) {
         window.orchidData = window.orchidData || {};

@@ -136,6 +136,25 @@
     @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
     .game-overlay .game-btn{margin-top:4px;border:0;border-radius:999px;padding:12px 32px;background:var(--gold);color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #9a7232}
     .game-overlay .game-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a7232}
+    /* 排行榜 */
+    .run-board-form{margin:14px auto 0;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:#fffdf7;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+    .run-board-form[hidden]{display:none}
+    .run-board-form label{font-weight:700;color:var(--deep)}
+    .run-board-form input{flex:1 1 160px;max-width:240px;padding:10px 14px;border:2px solid var(--line);border-radius:999px;font-size:16px;outline:none}
+    .run-board-form input:focus{border-color:var(--leaf)}
+    .run-board-form button{border:0;border-radius:999px;padding:10px 22px;background:var(--gold);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+    .run-board-form button:disabled{opacity:.5;cursor:default}
+    .run-board-msg{flex-basis:100%;text-align:center;margin:0;font-size:15px;min-height:1.2em;color:var(--green)}
+    .run-board-msg.err{color:#a2382b}
+    .run-board{margin:16px auto 0;padding:16px 18px;border-radius:18px;background:#f4f8ef;border:1px solid var(--line)}
+    .run-board h3{margin:0 0 10px;text-align:center;color:var(--deep);font-size:20px}
+    .run-board ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+    .run-board li{display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:#fff}
+    .run-board .rk{text-align:center;font-weight:800;color:var(--muted)}
+    .run-board .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .run-board .sc{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;text-align:right}
+    .run-board .sc small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+    .run-board .empty{text-align:center;color:var(--muted);margin:4px 0}
     @media(max-width:600px){.run-area{height:250px}.game-overlay{gap:8px;padding:14px}.game-overlay h3{font-size:21px}.game-overlay p{font-size:15px}.game-overlay .result{font-size:16px}}
 
     /* DIY 桌布畫廊 */
@@ -453,6 +472,17 @@
               <button class="game-btn" type="button" id="runAgain" onclick="startRun()">再玩一次</button>
             </div>
           </div>
+          <form class="run-board-form" id="runBoardForm" hidden onsubmit="submitRunScore(event)">
+            <label for="runNick" id="runNickLbl">留下暱稱，登上排行榜</label>
+            <input type="text" id="runNick" maxlength="12" autocomplete="nickname" required>
+            <button type="submit" id="runNickBtn">登上排行榜</button>
+            <p class="run-board-msg" id="runBoardMsg" role="status" aria-live="polite"></p>
+          </form>
+          <div class="run-board">
+            <h3 id="runBoardTitle">🏆 排行榜</h3>
+            <ol id="runBoardList"></ol>
+            <p class="empty" id="runBoardEmpty">還沒有人上榜，快來搶第一！</p>
+          </div>
         </div>
       </div>
 
@@ -575,6 +605,7 @@
 
   <script>
     let currentLang = 'zh';
+    window.currentLangForStats = () => currentLang;
     const sectionPages = { journey: 1, story: 1 };
     const ITEMS_PER_PAGE = 12;
 
@@ -615,6 +646,7 @@
         runHow: '點一下遊戲區（電腦也可以按空白鍵或 ↑）就能跳，躲開障礙、收集蘭花！', runOrchids: '蘭花',
         runCrash: '撞到了！', runOver: '遊戲結束！', runResult: '你跑了 {m} 公尺，收集了 {o} 朵蘭花，得分 {s} 分',
         runNew: '🎉 破紀錄了！', runBest: '最高紀錄 {b} 分',
+        boardTitle: '🏆 排行榜', boardEmpty: '還沒有人上榜，快來搶第一！', boardNickLbl: '留下暱稱，登上排行榜', boardBtn: '登上排行榜', boardSending: '送出中…', boardOk: '🎉 上榜成功！「{n}」目前是第 {r} 名。', boardNotBest: '這次沒有超過「{n}」的最佳成績 {b} 分，目前是第 {r} 名。', boardErrNick: '請輸入 1～12 個字的暱稱。', boardErrRate: '送出太多次了，請稍後再試。', boardErrNet: '送出失敗，請稍後再試一次。', boardUnit: '{m} 公尺 · {o} 朵蘭花',
         wallTitle: '🎨 DIY 桌布畫廊', wallDesc: '選擇尺寸與背景，點擊貼圖加入畫布，拖曳擺放、放大縮小，完成後下載專屬桌布！',
         bgGrass: '🌲 森林', bgBeach: '🏖️ 海灘', bgGreenhouse: '🏡 溫室',
         stkBeast: '蘭獸', stkMoth: '蝴蝶蘭', stkCatt: '嘉德麗雅蘭', stkSun: '陽光', stkSprout: '幼芽', stkShell: '貝殼',
@@ -661,6 +693,7 @@
         runHow: 'Tap the game (or press Space / ↑) to jump. Dodge the obstacles and collect orchids!', runOrchids: 'Orchids',
         runCrash: 'Ouch!', runOver: 'Game over!', runResult: 'You ran {m} m, collected {o} orchids, and scored {s} points.',
         runNew: '🎉 New record!', runBest: 'Best: {b} points',
+        boardTitle: '🏆 Leaderboard', boardEmpty: 'No scores yet. Grab the top spot!', boardNickLbl: 'Enter a nickname to join the leaderboard', boardBtn: 'Submit score', boardSending: 'Sending…', boardOk: '🎉 You made it! "{n}" is now #{r}.', boardNotBest: 'This run didn\'t beat {b}, the best score for "{n}". Still #{r}.', boardErrNick: 'Please enter a nickname (1–12 characters).', boardErrRate: 'Too many tries. Please try again later.', boardErrNet: 'Could not send. Please try again later.', boardUnit: '{m} m · {o} orchids',
         wallTitle: '🎨 DIY Wallpaper Gallery', wallDesc: 'Pick a size and background, tap stickers to add them, drag to place and resize, then download your wallpaper!',
         bgGrass: '🌲 Forest', bgBeach: '🏖️ Beach', bgGreenhouse: '🏡 Greenhouse',
         stkBeast: 'Orchidsaur', stkMoth: 'Phalaenopsis', stkCatt: 'Cattleya', stkSun: 'Sun', stkSprout: 'Sprout', stkShell: 'Shell',
@@ -707,6 +740,7 @@
         runHow: 'ゲームエリアをタップ（パソコンはスペースキーか↑キー）でジャンプ。障害物をよけて、蘭を集めよう！', runOrchids: '蘭',
         runCrash: 'ぶつかった！', runOver: 'ゲーム終了！', runResult: '{m} メートル走って、蘭を {o} 本集め、スコアは {s} 点！',
         runNew: '🎉 新記録！', runBest: '最高記録 {b} 点',
+        boardTitle: '🏆 ランキング', boardEmpty: 'まだ誰もランクインしていません。一番乗りをめざそう！', boardNickLbl: 'ニックネームを入れてランキングに登録', boardBtn: 'ランキングに登録', boardSending: '送信中…', boardOk: '🎉 ランクイン！「{n}」は現在 {r} 位です。', boardNotBest: '今回は「{n}」の最高スコア {b} 点を超えませんでした。現在 {r} 位です。', boardErrNick: 'ニックネームを1～12文字で入力してください。', boardErrRate: '送信回数が多すぎます。しばらくしてからお試しください。', boardErrNet: '送信できませんでした。しばらくしてからもう一度お試しください。', boardUnit: '{m} m · 蘭 {o} 本',
         wallTitle: '🎨 DIY 壁紙ギャラリー', wallDesc: 'サイズと背景を選び、ステッカーを追加。ドラッグで配置、拡大縮小して、壁紙をダウンロードしよう！',
         bgGrass: '🌲 森', bgBeach: '🏖️ ビーチ', bgGreenhouse: '🏡 温室',
         stkBeast: '蘭獸', stkMoth: 'ファレノプシス', stkCatt: 'カトレア', stkSun: '太陽', stkSprout: '新芽', stkShell: '貝殻',
@@ -1461,7 +1495,11 @@
     const ptT = () => PT_TXT[currentLang] || PT_TXT.zh;
     const ptPick = o => (o && (o[currentLang] || o.zh)) || '';
     const ptType = key => PT && PT.types.find(t => t.key === key);
-    fetch('content/personality.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { PT = d; ptRender(); }).catch(() => {});
+    /* 題目優先用後台存的版本（content-loader.js 提供 orchidContent），沒有就讀 content/personality.json */
+    addEventListener('DOMContentLoaded', () => {
+      (window.orchidContent ? window.orchidContent('personality') : fetch('content/personality.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null))
+        .then(d => { if (d) { PT = d; ptRender(); } }).catch(() => {});
+    });
 
     function ptShuffled(n) { const a = [...Array(n).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
     function ptShow(id) {
@@ -1525,7 +1563,11 @@
       ptAnswers.forEach((optI, pos) => { const k = PT.questions[ptOrder[pos]].options[optI].type; if (k in score) { score[k]++; last[k] = pos; } });
       return Object.keys(score).sort((a, b) => score[b] - score[a] || last[b] - last[a]);
     }
-    function ptFinish() { const r = ptRank(); ptFirst = r[0]; ptSecond = r[1]; ptRenderResult(); ptShow('ptResult'); }
+    function ptFinish() {
+      const r = ptRank(); ptFirst = r[0]; ptSecond = r[1]; ptRenderResult(); ptShow('ptResult');
+      /* 統計各類型被測出幾次（只送類型和語言） */
+      fetch('/api/quiz-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: ptFirst, lang: currentLang }) }).catch(() => {});
+    }
     function ptAvatar(t, small, id) {
       return `<div class="pt-avatar${small ? ' small' : ''}"${id ? ` id="${id}"` : ''} style="background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 60%),${t.color}"><img src="${PT_BEAST}" alt=""><span class="badge">${t.icon}</span></div>`;
     }
@@ -1999,6 +2041,7 @@
     }
 
     function startRun() {
+      document.getElementById('runBoardForm').hidden = true;
       /* 遊戲區沒有完整露出時，先捲到畫面中間，避免一開始就被判定滑走 */
       const r = runArea.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) {
@@ -2031,6 +2074,7 @@
       runLast = { crashed: reason === 'crash', m: runMeters(), o: orchidCount, s: score, best: Math.max(best, score), isNew: isNew && score > 0 };
       renderRunText();
       document.getElementById('runResult').hidden = false;
+      runShowBoardForm(score);
     }
 
     /* 遊戲文字（三語）：切換語言時重畫 */
@@ -2045,6 +2089,11 @@
       document.getElementById('runGo').textContent = t.catchGo;
       document.getElementById('runAgain').textContent = t.btnReplay;
       runArea.setAttribute('aria-label', t.runTitle);
+      document.getElementById('runBoardTitle').textContent = t.boardTitle;
+      document.getElementById('runBoardEmpty').textContent = t.boardEmpty;
+      document.getElementById('runNickLbl').textContent = t.boardNickLbl;
+      document.getElementById('runNickBtn').textContent = t.boardBtn;
+      renderBoard();
       if (!runLast) return;
       document.getElementById('runEndTitle').textContent = runLast.crashed ? t.runCrash : t.runOver;
       document.getElementById('runResultText').innerHTML = t.runResult.replace('{m}', '<b>' + runLast.m + '</b>').replace('{o}', '<b>' + runLast.o + '</b>').replace('{s}', '<b>' + runLast.s + '</b>');
@@ -2052,6 +2101,67 @@
       document.getElementById('runNewRecord').hidden = !runLast.isNew;
       document.getElementById('runBestText').innerHTML = t.runBest.replace('{b}', '<b>' + runLast.best + '</b>');
     }
+
+    /* ===== 蘭獸跑酷排行榜：玩完可以留暱稱上榜（同一個暱稱只算最高分） ===== */
+    var runBoardTop = [], runPending = null, runBoardMsgState = null, runBoardOff = false;
+    var NICK_KEY = 'orchidsaur-run-nick';
+    function fmt(str, o) { return str.replace(/\{(\w)\}/g, (m, k) => (k in o ? o[k] : m)); }
+    function runShowBoardForm(score) {
+      runPending = score > 0 && !runBoardOff ? { score: score, meters: runMeters(), orchids: orchidCount } : null;
+      runBoardMsgState = null; setBoardMsg();
+      const f = document.getElementById('runBoardForm');
+      f.hidden = !runPending;
+      document.getElementById('runNickBtn').disabled = false;
+      if (runPending) { try { document.getElementById('runNick').value = localStorage.getItem(NICK_KEY) || ''; } catch (e) {} }
+    }
+    function setBoardMsg() {
+      const m = document.getElementById('runBoardMsg'), t = translations[currentLang];
+      if (!runBoardMsgState) { m.textContent = ''; m.className = 'run-board-msg'; return; }
+      m.textContent = fmt(t[runBoardMsgState.key], runBoardMsgState.vals || {});
+      m.className = 'run-board-msg' + (runBoardMsgState.err ? ' err' : '');
+    }
+    function renderBoard() {
+      const t = translations[currentLang], ol = document.getElementById('runBoardList');
+      ol.innerHTML = '';
+      runBoardTop = runBoardTop || [];
+      document.getElementById('runBoardEmpty').hidden = runBoardTop.length > 0;
+      runBoardTop.forEach((s, i) => {
+        const li = document.createElement('li');
+        const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = ['🥇', '🥈', '🥉'][i] || (i + 1);
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = s.nickname;
+        const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = s.score;
+        const small = document.createElement('small'); small.textContent = fmt(t.boardUnit, { m: s.meters, o: s.orchids });
+        sc.appendChild(small); li.append(rk, nm, sc); ol.appendChild(li);
+      });
+      setBoardMsg();
+    }
+    function loadBoard() {
+      /* 排行榜連不上（例如網站還沒接上後台）就整個藏起來，不顯示壞掉的畫面 */
+      const off = () => { runBoardOff = true; document.querySelector('.run-board').hidden = true; document.getElementById('runBoardForm').hidden = true; };
+      fetch('/api/scores', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.top) { runBoardTop = d.top; renderBoard(); } else off(); }).catch(off);
+    }
+    function submitRunScore(e) {
+      e.preventDefault();
+      if (!runPending) return;
+      const nick = document.getElementById('runNick').value.trim(), btn = document.getElementById('runNickBtn');
+      if (!nick || [...nick].length > 12) { runBoardMsgState = { key: 'boardErrNick', err: true }; return setBoardMsg(); }
+      btn.disabled = true; runBoardMsgState = { key: 'boardSending' }; setBoardMsg();
+      fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ nickname: nick }, runPending)) })
+        .then(r => r.json().then(d => ({ s: r.status, d: d })))
+        .then(({ s, d }) => {
+          if (s === 201) {
+            try { localStorage.setItem(NICK_KEY, nick); } catch (x) {}
+            runPending = null;
+            runBoardMsgState = { key: d.improved ? 'boardOk' : 'boardNotBest', vals: { n: nick, r: d.rank, b: d.best } };
+            if (d.top) runBoardTop = d.top;
+            renderBoard();
+          } else {
+            btn.disabled = false;
+            runBoardMsgState = { key: d.error === 'rate_limited' ? 'boardErrRate' : d.error === 'bad_nickname' ? 'boardErrNick' : 'boardErrNet', err: true }; setBoardMsg();
+          }
+        }).catch(() => { btn.disabled = false; runBoardMsgState = { key: 'boardErrNet', err: true }; setBoardMsg(); });
+    }
+    loadBoard();
 
     /* 點遊戲區跳躍（按鈕本身除外）；不讓頁面跟著捲動或縮放 */
     runArea.addEventListener('pointerdown', e => {
@@ -2089,6 +2199,7 @@
 
     function changeLang(lang) {
       currentLang = lang;
+      if (window.orchidStat) window.orchidStat('lang', lang);   /* 統計各語言被選了幾次 */
       renderUI();
     }
 
@@ -2129,7 +2240,7 @@
     function lbShow() {
       const p = lbList[lbIdx];
       document.getElementById('lbImg').src = p.src;
-      document.getElementById('lbCap').textContent = p.cap;
+      document.getElementById('lbCap').innerHTML = p.cap;   /* 圖說已在 content-loader.js 跳脫過 */
       document.getElementById('lbTag').innerHTML = aiTag(p);
       document.getElementById('lightbox').classList.add('on');
     }
@@ -2157,7 +2268,7 @@
         detailType.textContent = sections[k].title + ((k === 'journey' && item[3]) ? ' ｜ ' + item[3] : '');
       }
 
-      if (k === 'story') detailTitle.innerHTML = item[0]; else detailTitle.textContent = item[0];
+      detailTitle.innerHTML = item[0];   /* 標題都已在 content-loader.js 跳脫過 */
       detailBody.innerHTML = item[2] ? item[2] : `<p>${item[1]}</p>`;
       lbList = photoList(item);
       const dv = document.getElementById('detailVisual'), dc = document.getElementById('detailCap');
@@ -2240,13 +2351,13 @@
       if (!window.orchidSB) return showSubmitMsg(t.subErrNet, 'err');
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true; showSubmitMsg(t.subSending, '');
-      window.orchidSB.submit({ title: title, nickname: nickname, location: location_, story: story, file: file }).then(() => {
+      window.orchidSB.submit({ title: title, nickname: nickname, location: location_, story: story, file: file, lang: currentLang }).then(() => {
         try { localStorage.setItem('orchidLastSubmit', String(Date.now())); } catch (x) {}
         f.reset(); updateFileName(document.getElementById('inputFile')); updateStoryCount();
         showSubmitMsg(t.subOk, 'ok');
       }).catch(err => {
         console.error('投稿失敗', err);
-        showSubmitMsg(/^photo/.test(err.message) ? t.subErrBadPhoto : t.subErrNet, 'err');
+        showSubmitMsg(/^photo/.test(err.message) ? t.subErrBadPhoto : err.message === 'rate' ? t.subErrWait : t.subErrNet, 'err');
       }).then(() => { btn.disabled = false; });
     }
 

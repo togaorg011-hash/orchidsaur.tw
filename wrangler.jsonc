@@ -1,0 +1,19 @@
+// Cloudflare 設定檔（不用改；只有換資料庫時才需要改 database_id）
+{
+  "name": "orchidsaur",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "orchidsaur",
+      "database_id": "50a5ee91-e917-49db-b39e-76553cb0b759"
+    }
+  ],
+  "observability": { "enabled": true }
+}

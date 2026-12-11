@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>蘭獸網站 管理後台</title>
+  <style>
+    :root{--deep:#1d4a3a;--green:#2b6a50;--leaf:#7bb26a;--gold:#c69542;--cream:#f4f1e8;--paper:#fffdf7;--ink:#1f3329;--muted:#66736c;--line:#d8ddd3;--ok:#1d6b3a;--okbg:#dff3e6;--no:#a2382b;--nobg:#fde4e1;--wait:#8a5a00;--waitbg:#fff1cc}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+    button,input,textarea,select{font:inherit;color:inherit}
+    [hidden]{display:none!important}
+    a{color:var(--green)}
+    .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc((100vw - 1240px)/2));background:var(--deep);color:#fff;flex-wrap:wrap}
+    .bar .mark{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--deep);font:700 18px Georgia}
+    .bar h1{font-size:17px;margin:0;letter-spacing:.04em}
+    .bar .sp{flex:1}
+    .bar .who{font-size:14px;color:#dbe9e1}
+    .role{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:#ffffff26;color:#fff;margin-left:6px}
+    .bar a,.bar button{color:#dbe9e1;background:transparent;border:1px solid #ffffff55;border-radius:999px;padding:6px 13px;text-decoration:none;font-size:14px;cursor:pointer;white-space:nowrap}
+    .bar a:hover,.bar button:hover{background:#ffffff1f;color:#fff}
+    .layout{max-width:1240px;margin:0 auto;padding:20px 16px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start}
+    .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:4px}
+    .side .grp{font-size:12px;color:var(--muted);font-weight:700;margin:12px 0 2px 14px}
+    .side button{text-align:left;border:1px solid transparent;background:transparent;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;color:var(--ink);position:relative}
+    .side button:hover{background:#e6ede4}
+    .side button.on{background:var(--green);color:#fff}
+    .side button .dot{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:22px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#fff;font-size:12px;text-align:center}
+    h2.pt{margin:0 0 6px;font:600 26px Georgia,"Noto Serif TC",serif}
+    .sub{color:var(--muted);margin:0 0 16px;line-height:1.7}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+    .card h3{margin:0 0 10px;font-size:18px}
+    .hint{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 12px}
+    .btn{border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;white-space:nowrap}
+    .btn:hover{background:var(--deep)}
+    .btn.ok{background:var(--ok)} .btn.no{background:var(--no)} .btn.gold{background:var(--gold)}
+    .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--green)}
+    .btn.ghost:hover{background:#e6ede4}
+    .btn.sm{padding:5px 11px;font-size:13.5px}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label.f{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px;margin-bottom:12px}
+    label.f span.s{font-weight:400;color:var(--muted);font-size:12.5px}
+    input[type=text],input[type=password],input[type=number],textarea,select{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;font-weight:400}
+    input:focus,textarea:focus,select:focus{border-color:var(--leaf);box-shadow:0 0 0 3px #7bb26a33}
+    textarea{resize:vertical;line-height:1.7}
+    .err{color:var(--no);font-weight:700;min-height:1.4em;margin:8px 0 0}
+    .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+    .chip.pending{background:var(--waitbg);color:var(--wait)} .chip.approved{background:var(--okbg);color:var(--ok)} .chip.rejected{background:var(--nobg);color:var(--no)} .chip.off{background:#eceff3;color:#5d6873}
+    .empty{color:var(--muted);padding:26px 0;text-align:center}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{color:var(--muted);font-weight:700;font-size:13px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer}
+    .tab b{display:inline-block;min-width:1.6em;margin-left:6px;padding:1px 7px;border-radius:999px;background:#e6ede4;font-size:13px}
+    .tab.on{background:var(--green);border-color:var(--green);color:#fff}
+    .tab.on b{background:#ffffff33}
+
+    /* 登入 */
+    .login{max-width:400px;margin:10vh auto 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:30px;text-align:center}
+    .login h2{margin:0 0 6px;font:600 24px Georgia,"Noto Serif TC",serif}
+    .login p{color:var(--muted);margin:0 0 18px;line-height:1.7}
+    .login input{margin-bottom:10px}
+    .login .btn{width:100%}
+    .login label{display:block;text-align:left;font-size:13.5px;font-weight:700;margin:4px 0}
+
+    /* 儀表板 */
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    .kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+    .kpi .l{font-size:13px;color:var(--muted);font-weight:700}
+    .kpi .v{font:700 30px Georgia,serif;color:var(--deep);margin-top:4px;font-variant-numeric:tabular-nums}
+    .kpi .v small{font:400 13px Arial,sans-serif;color:var(--muted);margin-left:6px}
+    .kpi.alert{border-color:var(--gold);background:#fff8e8;cursor:pointer}
+    .chart{width:100%;height:220px;display:block}
+    .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px}
+    .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+    .bars{display:grid;gap:7px}
+    .bar-row{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:10px;align-items:center;font-size:14px}
+    .bar-row .track{height:18px;border-radius:999px;background:#e6ede4;overflow:hidden}
+    .bar-row .fill{height:100%;border-radius:999px;background:var(--green);min-width:2px}
+    .bar-row .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+
+    /* 投稿 */
+    .item{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+    .photo{margin:0;cursor:zoom-in}
+    .photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#e3e9e0}
+    .head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+    .head h3{margin:0;font:600 20px/1.3 Georgia,"Noto Serif TC",serif;word-break:break-word}
+    .meta{color:var(--muted);font-size:14px;line-height:1.6;word-break:break-word}
+    .story{white-space:pre-line;line-height:1.8;margin:8px 0 12px;word-break:break-word}
+    .reject{margin-top:12px;padding:12px;border-radius:12px;background:#fbf2f0;border:1px solid #f0d0ca}
+    .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    .presets button{border:1px solid #e3b7b0;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--no)}
+
+    /* 內容編輯 */
+    .ed-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .ed-top input[type=text]{max-width:260px}
+    .node{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px}
+    .node > summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;font-weight:700}
+    .node > summary::-webkit-details-marker{display:none}
+    .node > summary .no{color:var(--gold);font-weight:800;min-width:2em}
+    .node > summary .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .node > summary .thumb{width:54px;height:40px;object-fit:cover;border-radius:6px;background:#e3e9e0;flex:none}
+    .node > summary .acts{display:flex;gap:4px;flex:none}
+    .node > summary .acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;font-size:13px}
+    .node > summary .acts button:hover{background:#e6ede4}
+    .node > summary .acts button.del{color:var(--no)}
+    .node > .in{padding:4px 14px 14px;border-top:1px solid var(--line)}
+    .node .node{background:#fbfcf8}
+    .fld{margin:12px 0}
+    .fld > .lb{font-weight:700;font-size:14px;margin-bottom:5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .fld > .lb .s{font-weight:400;color:var(--muted);font-size:12.5px}
+    .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .tri > div > span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:700}
+    .tri.long{grid-template-columns:1fr}
+    .tri.long textarea{min-height:200px;font-family:ui-monospace,Consolas,"Microsoft JhengHei",monospace;font-size:14px}
+    .lt{display:flex;gap:6px;margin-bottom:6px}
+    .lt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:13px;font-weight:700}
+    .lt button.on{background:var(--green);color:#fff;border-color:var(--green)}
+    .lt .pv{margin-left:auto}
+    .preview{border:1px dashed var(--line);border-radius:12px;padding:10px 16px;background:#fff;line-height:1.85;font-size:15px;max-height:420px;overflow:auto;margin-top:8px}
+    .imgf{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start}
+    .imgf img{width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#e3e9e0;border:1px solid var(--line)}
+    .addbtn{border:1px dashed var(--green);background:#f3f8f1;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;width:100%}
+    .savebar{position:sticky;bottom:0;z-index:4;margin:16px -4px 0;padding:12px 16px;background:var(--deep);color:#fff;border-radius:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+    .savebar .st{flex:1;font-size:14px}
+    .savebar .btn{background:var(--gold)}
+    .savebar select{width:auto;max-width:260px;color:var(--ink)}
+    .mdhelp{font-size:13px;color:var(--muted);line-height:1.8;background:#f6f8f3;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+    .mdhelp code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:0 4px}
+
+    .modal{position:fixed;inset:0;z-index:20;background:rgba(10,20,16,.6);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+    .modal .box{background:var(--paper);border-radius:18px;max-width:560px;width:100%;padding:22px}
+    #lightbox{position:fixed;inset:0;z-index:30;background:rgba(10,20,16,.92);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+    #lightbox img{max-width:100%;max-height:90vh;border-radius:8px}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+    .toast.bad{background:var(--no)}
+
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr}
+      .side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+      .side .grp{display:none}
+      .side button{white-space:nowrap;padding-right:34px}
+      .kpis{grid-template-columns:1fr 1fr}
+      .item,.grid2,.imgf{grid-template-columns:1fr}
+      .tri{grid-template-columns:1fr}
+      .bar .who{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="mark">O</div>
+    <h1>蘭獸網站 管理後台</h1>
+    <span class="sp"></span>
+    <span class="who" id="who"></span>
+    <a href="/" target="_blank" rel="noopener">查看網站</a>
+    <button type="button" id="logoutBtn" hidden>登出</button>
+  </header>
+
+  <!-- 第一次使用：建立第一個高級管理員 -->
+  <section class="login" id="setupView" hidden>
+    <h2>建立第一個管理員帳號</h2>
+    <p>後台還沒有任何帳號。請輸入在 Cloudflare 設定的「設定代碼」（SETUP_CODE），建立第一個高級管理員。之後的帳號都由高級管理員在後台新增。</p>
+    <form id="setupForm">
+      <label>設定代碼</label><input type="password" name="code" autocomplete="off" required>
+      <label>登入帳號（英文小寫、數字，3～30 字）</label><input type="text" name="username" autocomplete="username" required pattern="[a-z0-9_.\-]{3,30}">
+      <label>顯示名稱（例如：王小明）</label><input type="text" name="display_name" maxlength="30" required>
+      <label>密碼（至少 10 個字，要有英文和數字）</label><input type="password" name="password" autocomplete="new-password" required minlength="10">
+      <button class="btn" type="submit">建立並登入</button>
+      <p class="err" id="setupErr"></p>
+    </form>
+  </section>
+
+  <section class="login" id="loginView" hidden>
+    <h2>管理者登入</h2>
+    <p>請用自己的帳號登入。</p>
+    <form id="loginForm">
+      <input type="text" name="username" placeholder="帳號" autocomplete="username" required>
+      <input type="password" name="password" placeholder="密碼" autocomplete="current-password" required>
+      <button class="btn" type="submit">登入</button>
+      <p class="err" id="loginErr"></p>
+    </form>
+  </section>
+
+  <div class="layout" id="appView" hidden>
+    <nav class="side" id="side"></nav>
+    <main id="main"></main>
+  </div>
+
+  <div id="lightbox" hidden><img alt=""></div>
+  <div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+/* ====================== 共用 ====================== */
+const $ = (s, el = document) => el.querySelector(s);
+const ROLE_LEVEL = { basic: 1, editor: 2, super: 3 };
+let ME = null, ROLE_NAME = {}, CURRENT = null, DIRTY = false;
+
+const ERR = {
+  login_required: '登入已過期，請重新登入。', forbidden: '你的權限不能做這件事。', bad_login: '帳號或密碼不正確。',
+  locked: '密碼錯太多次，帳號暫時鎖住 15 分鐘。也可以請高級管理員幫你解鎖。', disabled: '這個帳號已被停用。',
+  too_many_attempts: '嘗試太多次了，請 15 分鐘後再試。', bad_setup_code: '設定代碼不正確。', setup_code_missing: 'Cloudflare 還沒設定 SETUP_CODE。',
+  already_setup: '已經建立過管理員了，請直接登入。', bad_username: '帳號只能用英文小寫、數字、底線、點或減號，3～30 個字。',
+  bad_display_name: '請填顯示名稱（30 字以內）。', password_short: '密碼至少要 10 個字。', password_weak: '密碼要同時有英文字母和數字。', password_long: '密碼太長了。',
+  bad_current_password: '目前的密碼不正確。', username_taken: '這個帳號已經有人用了。', cannot_change_self: '不能停用或降低自己的權限。',
+  last_super: '至少要保留一個啟用中的高級管理員。', conflict: '有其他人剛剛也改了這個區塊。請重新整理後再修改，以免蓋掉對方的內容。',
+  bad_photo: '這張圖片無法使用，請換一張 JPG 或 PNG。', photo_too_large: '圖片太大了，請換小一點的圖。', content_too_large: '內容太多，存不下。',
+  bad_content: '內容格式不正確，請檢查是否有漏填的項目。', bad_types: '類型代號不能重複，也不能空白。', bad_option_type: '有選項對應到不存在的類型，請檢查。',
+  bad_photo_src: '圖片只能用網站內的圖片或後台上傳的圖片。', reason_too_long: '退回原因請在 200 字以內。', not_found: '找不到這筆資料，可能已被刪除。',
+  supabase_failed: '讀不到舊投稿系統的資料。', db_not_connected: 'Cloudflare 還沒連接資料庫（D1）。', session_secret_missing: 'Cloudflare 還沒設定 SESSION_SECRET。',
+  server_error: '系統發生錯誤，請稍後再試。', network: '網路連線失敗，請稍後再試。'
+};
+const errMsg = (e) => ERR[e] || ('發生錯誤：' + e);
+
+async function api(path, body, method) {
+  let r;
+  try {
+    r = await fetch('/api/admin/' + path, {
+      method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) { throw Object.assign(new Error('network'), { code: 'network' }); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401 && path !== 'login' && path !== 'setup') { showLogin(); }
+    throw Object.assign(new Error(d.error || 'server_error'), { code: d.error || 'server_error', data: d, status: r.status });
+  }
+  return d;
+}
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, bad ? 5000 : 2600);
+}
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = (iso) => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); };
+const can = (role) => ME && ROLE_LEVEL[ME.role] >= ROLE_LEVEL[role];
+function lightbox(src) { const lb = $('#lightbox'); $('img', lb).src = src; lb.hidden = false; }
+$('#lightbox').onclick = () => { $('#lightbox').hidden = true; };
+addEventListener('beforeunload', (e) => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+
+/* 照片在瀏覽器先縮小（最長邊 maxSide），再上傳 */
+function shrinkImage(file, maxSide = 1920, maxBytes = 1_800_000) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = 0.88;
+      (function attempt() {
+        c.toBlob((b) => {
+          if (!b) return reject(new Error('bad_photo'));
+          if (b.size > maxBytes && q > 0.45) { q -= 0.1; return attempt(); }
+          if (b.size > maxBytes) return reject(Object.assign(new Error('photo_too_large'), { code: 'photo_too_large' }));
+          const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.readAsDataURL(b);
+        }, 'image/jpeg', q);
+      })();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(Object.assign(new Error('bad_photo'), { code: 'bad_photo' })); };
+    img.src = url;
+  });
+}
+
+/* ====================== 登入 ====================== */
+function showOnly(id) { ['setupView', 'loginView', 'appView'].forEach((v) => { $('#' + v).hidden = v !== id; }); }
+function showLogin() { ME = null; $('#who').textContent = ''; $('#logoutBtn').hidden = true; showOnly('loginView'); }
+async function boot() {
+  try {
+    const s = await api('status');
+    ROLE_NAME = s.roleNames || {};
+    if (s.needsSetup) return showOnly('setupView');
+    if (!s.admin) return showLogin();
+    enter(s.admin);
+  } catch (e) {
+    showOnly('loginView'); $('#loginErr').textContent = errMsg(e.code);
+  }
+}
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target); $('#loginErr').textContent = '';
+  try { const d = await api('login', { username: f.get('username'), password: f.get('password') }); e.target.reset(); enter(d.admin); }
+  catch (x) { $('#loginErr').textContent = errMsg(x.code); }
+};
+$('#setupForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)); $('#setupErr').textContent = '';
+  try { const d = await api('setup', f); enter(d.admin); toast('帳號建立完成！'); }
+  catch (x) { $('#setupErr').textContent = errMsg(x.code); }
+};
+$('#logoutBtn').onclick = async () => {
+  if (DIRTY && !confirm('有修改還沒儲存，確定要登出嗎？')) return;
+  DIRTY = false; await api('logout', {}).catch(() => {}); showLogin();
+};
+
+/* ====================== 選單 ====================== */
+const PAGES = [
+  { grp: '總覽' },
+  { id: 'dashboard', name: '儀表板', role: 'basic', run: pageDashboard },
+  { id: 'subs', name: '投稿審核', role: 'basic', run: pageSubs, badge: true },
+  { grp: '網站內容' },
+  { id: 'c-origin', name: '01 起源傳說', role: 'editor', run: () => pageContent('origin') },
+  { id: 'c-personality', name: '02 天賦鑑定', role: 'super', run: () => pageContent('personality') },
+  { id: 'c-journey', name: '03 冒險足跡', role: 'editor', run: () => pageContent('journey') },
+  { id: 'c-science', name: '04 生態圖鑑', role: 'editor', run: () => pageContent('science') },
+  { id: 'c-quiz', name: '06 知識闖關', role: 'super', run: () => pageContent('quiz') },
+  { grp: '管理' },
+  { id: 'scores', name: '跑酷排行榜', role: 'super', run: pageScores },
+  { id: 'users', name: '帳號管理', role: 'super', run: pageUsers },
+  { id: 'audit', name: '操作紀錄', role: 'super', run: pageAudit },
+  { id: 'me', name: '修改我的密碼', role: 'basic', run: pageMe }
+];
+function enter(admin) {
+  ME = admin;
+  $('#who').innerHTML = esc(admin.display_name) + '<span class="role">' + esc(ROLE_NAME[admin.role] || admin.role) + '</span>';
+  $('#logoutBtn').hidden = false;
+  showOnly('appView');
+  const side = $('#side'); side.innerHTML = '';
+  let pendingGrp = null;
+  PAGES.forEach((p) => {
+    if (p.grp) { pendingGrp = p.grp; return; }
+    if (!can(p.role)) return;
+    if (pendingGrp) { side.append(el('div', { class: 'grp', text: pendingGrp })); pendingGrp = null; }
+    side.append(el('button', { type: 'button', 'data-id': p.id, onclick: () => go(p.id) }, p.name, p.badge ? el('span', { class: 'dot', id: 'subsDot', hidden: true }) : null));
+  });
+  go((location.hash.slice(1) && PAGES.find((p) => p.id === location.hash.slice(1) && can(p.role))) ? location.hash.slice(1) : 'dashboard');
+}
+function go(id) {
+  if (DIRTY && CURRENT !== id && !confirm('這一頁有修改還沒儲存，確定要離開嗎？（離開後修改會不見）')) return;
+  DIRTY = false; CURRENT = id;
+  history.replaceState(null, '', '#' + id);
+  document.querySelectorAll('#side button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+  const p = PAGES.find((x) => x.id === id);
+  $('#main').innerHTML = '<p class="empty">載入中…</p>';
+  scrollTo(0, 0);
+  Promise.resolve(p.run()).catch((e) => { if (e.code !== 'login_required') $('#main').innerHTML = '<p class="empty">' + esc(errMsg(e.code)) + '</p>'; });
+}
+function setPendingBadge(n) { const d = $('#subsDot'); if (d) { d.textContent = n; d.hidden = !n; } }
+
+/* ====================== 儀表板 ====================== */
+const COUNTRY = { TW: '臺灣', JP: '日本', US: '美國', PH: '菲律賓', CN: '中國', HK: '香港', MO: '澳門', KR: '韓國', SG: '新加坡', MY: '馬來西亞', TH: '泰國', VN: '越南', ID: '印尼', IN: '印度', AU: '澳洲', NZ: '紐西蘭', CA: '加拿大', GB: '英國', DE: '德國', FR: '法國', NL: '荷蘭', PL: '波蘭', IT: '義大利', ES: '西班牙', CH: '瑞士', AT: '奧地利', SE: '瑞典', DO: '多明尼加', MX: '墨西哥', BR: '巴西', AE: '阿聯', '--': '無法判斷' };
+const flag = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((x) => 0x1f1a5 + x.charCodeAt(0))) + ' ' : '';
+const LANG_NAME = { zh: '中文', en: 'English', ja: '日本語' };
+function barsHtml(rows, label, value) {
+  const max = Math.max(1, ...rows.map(value));
+  return '<div class="bars">' + rows.map((r) => `<div class="bar-row"><span>${esc(label(r))}</span><div class="track"><div class="fill" style="width:${(value(r) / max * 100).toFixed(1)}%"></div></div><span class="n">${value(r).toLocaleString()}</span></div>`).join('') + '</div>';
+}
+function chartSvg(series) {
+  const W = 760, H = 220, P = { l: 36, r: 10, t: 12, b: 26 };
+  const max = Math.max(4, ...series.map((s) => s.views));
+  const step = (W - P.l - P.r) / series.length, bw = Math.max(3, step * 0.62);
+  const y = (v) => P.t + (H - P.t - P.b) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = Math.round(max * i / 4), yy = y(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${yy}" y2="${yy}" stroke="#e1e6de"/><text x="${P.l - 6}" y="${yy + 4}" font-size="11" text-anchor="end" fill="#66736c">${v}</text>`; }
+  series.forEach((s, i) => {
+    const x = P.l + i * step + (step - bw) / 2;
+    g += `<rect x="${x}" y="${y(s.views)}" width="${bw}" height="${Math.max(0, H - P.b - y(s.views))}" rx="2" fill="#b9d4ad"><title>${s.day}　瀏覽 ${s.views}・人數 ${s.visitors}</title></rect>`;
+    if (i % 5 === 4 || i === series.length - 1) g += `<text x="${x + bw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#66736c">${s.day.slice(5).replace('-', '/')}</text>`;
+  });
+  const pts = series.map((s, i) => `${P.l + i * step + step / 2},${y(s.visitors)}`).join(' ');
+  g += `<polyline points="${pts}" fill="none" stroke="#1d4a3a" stroke-width="2.2"/>`;
+  series.forEach((s, i) => { g += `<circle cx="${P.l + i * step + step / 2}" cy="${y(s.visitors)}" r="2.6" fill="#1d4a3a"><title>${s.day}　人數 ${s.visitors}</title></circle>`; });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="近 30 天每日瀏覽">${g}</svg>`;
+}
+async function pageDashboard() {
+  const d = await api('dashboard');
+  setPendingBadge(d.submissions.pending);
+  const T = d.totals;
+  const kpi = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v.toLocaleString()}<small>${s || ''}</small></div></div>`;
+  const langViews = ['zh', 'en', 'ja'].map((k) => ({ k, n: (d.langs.find((x) => x.lang === k) || {}).views || 0 }));
+  const langSw = ['zh', 'en', 'ja'].map((k) => ({ k, n: (d.switches.find((x) => x.lang === k) || {}).n || 0 }));
+  $('#main').innerHTML = `
+    <h2 class="pt">儀表板</h2>
+    <p class="sub">「瀏覽次數」是網頁被打開幾次；「造訪人數」是有多少不同的人（同一人同一天只算一次）。日期以臺灣時間計算。統計只記數字，不記錄是誰來看的。</p>
+    <div class="kpis">
+      ${kpi('今天瀏覽', T.today.views, `人數 ${T.today.visitors}`)}
+      ${kpi('近 7 天瀏覽', T.d7.views, `人數 ${T.d7.visitors}`)}
+      ${kpi('近 30 天瀏覽', T.d30.views, `人數 ${T.d30.visitors}`)}
+      <div class="kpi ${d.submissions.pending ? 'alert' : ''}" id="kpiPending"><div class="l">待審核投稿</div><div class="v">${d.submissions.pending}<small>已刊登 ${d.submissions.approved}</small></div></div>
+    </div>
+    <div class="card"><h3>近 30 天每日瀏覽</h3>${chartSvg(d.series)}
+      <div class="legend"><span><i style="background:#b9d4ad"></i>瀏覽次數（長條）</span><span><i style="background:#1d4a3a"></i>造訪人數（折線）</span><span>把滑鼠移到長條上可看當天數字</span></div></div>
+    <div class="grid2">
+      <div class="card"><h3>來自哪些國家（近 30 天，依人數）</h3>${d.countries.length ? barsHtml(d.countries, (r) => flag(r.country) + (COUNTRY[r.country] || r.country), (r) => r.visitors) : '<p class="empty">還沒有資料</p>'}</div>
+      <div class="card"><h3>瀏覽時使用的語言（近 30 天）</h3>${barsHtml(langViews, (r) => LANG_NAME[r.k], (r) => r.n)}
+        <p class="hint" style="margin-top:14px">手動切換語言的次數：</p>${barsHtml(langSw, (r) => '切到' + LANG_NAME[r.k], (r) => r.n)}</div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>天賦鑑定：各類型被測出幾次</h3>
+        <div class="tabs" id="qzTabs"><button class="tab on" data-k="all">全部</button><button class="tab" data-k="d30">近 30 天</button></div><div id="qzBars"></div></div>
+      <div class="card"><h3>蘭獸跑酷 前 5 名</h3>${d.runnerTop.length ? '<table><tr><th>名次</th><th>暱稱</th><th>分數</th></tr>' + d.runnerTop.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(r.nickname)}</td><td><b>${r.score}</b></td></tr>`).join('') + '</table>' : '<p class="empty">還沒有人上榜</p>'}</div>
+    </div>`;
+  const showQz = (k) => {
+    const rows = d.quiz[k];
+    $('#qzBars').innerHTML = rows.length ? barsHtml(rows, (r) => r.type + '型', (r) => r.n) : '<p class="empty">還沒有資料</p>';
+    document.querySelectorAll('#qzTabs .tab').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  };
+  document.querySelectorAll('#qzTabs .tab').forEach((b) => { b.onclick = () => showQz(b.dataset.k); });
+  showQz('all');
+  $('#kpiPending').onclick = () => go('subs');
+}
+
+/* ====================== 投稿審核 ====================== */
+let subStatus = 'pending';
+const REJECT_PRESETS = ['內容與蘭獸無關', '照片不清楚或無法辨識', '含個人資料（電話、地址、Email）', '重複投稿', '內容不適合公開'];
+async function pageSubs() {
+  const d = await api('submissions?status=' + subStatus);
+  setPendingBadge(d.counts.pending || 0);
+  const NAME = { pending: '待審核', approved: '已刊登', rejected: '已退回' };
+  const m = $('#main'); m.innerHTML = '';
+  m.append(el('h2', { class: 'pt', text: '投稿審核' }),
+    el('p', { class: 'sub', text: '民眾在「與獸同行」送出的投稿，核准後才會出現在網站上。退回的投稿不會公開，之後也可以改回待審核。' }));
+  const tabs = el('div', { class: 'tabs' });
+  ['pending', 'approved', 'rejected'].forEach((k) => tabs.append(el('button', { class: 'tab' + (k === subStatus ? ' on' : ''), onclick: () => { subStatus = k; go('subs'); } }, NAME[k], el('b', { text: d.counts[k] || 0 }))));
+  m.append(tabs);
+  if (can('super')) {
+    m.append(el('div', { class: 'card' }, el('h3', { text: '搬入舊投稿系統（Supabase）的投稿' }),
+      el('p', { class: 'hint', text: '把舊系統裡的投稿和照片搬到新後台。已經搬過的不會重複搬，可以放心多按幾次。（舊系統只開放讀取「已核准」的投稿，待審核的請先在舊系統處理。）' }),
+      el('button', { class: 'btn ghost', onclick: async (e) => {
+        if (!confirm('確定要從舊投稿系統搬資料嗎？')) return;
+        e.target.disabled = true; e.target.textContent = '搬家中…';
+        try { const r = await api('import-supabase', {}); toast(`完成：找到 ${r.found} 筆，新搬入 ${r.added} 筆，略過已搬過 ${r.skipped} 筆${r.failed.length ? `，照片讀取失敗 ${r.failed.length} 筆` : ''}`); go('subs'); }
+        catch (x) { toast(errMsg(x.code), true); e.target.disabled = false; e.target.textContent = '開始搬資料'; }
+      } }, '開始搬資料')));
+  }
+  if (!d.items.length) { m.append(el('p', { class: 'empty', text: '目前沒有' + NAME[subStatus] + '的投稿。' })); return; }
+  d.items.forEach((s) => m.append(subCard(s)));
+}
+function subCard(s) {
+  const src = s.media_id ? '/api/admin/photo/' + s.media_id : '';
+  const box = el('article', { class: 'item' });
+  const LANG = { zh: '中文頁', en: '英文頁', ja: '日文頁' };
+  const info = el('div', {},
+    el('div', { class: 'head' }, el('span', { class: 'chip ' + s.status, text: { pending: '待審核', approved: '已刊登', rejected: '已退回' }[s.status] }), el('h3', { text: s.title })),
+    el('div', { class: 'meta', text: `#${s.id}　暱稱：${s.nickname}　探索地點：${s.location}　投稿時間：${fmtTime(s.created_at)}${s.lang ? '（' + (LANG[s.lang] || s.lang) + '）' : ''}${s.imported_from ? '　（從舊系統搬入）' : ''}` }),
+    s.reviewed_by ? el('div', { class: 'meta', text: `審核：${s.reviewed_by}　${fmtTime(s.reviewed_at)}${s.reason ? '　退回原因：' + s.reason : ''}` }) : null,
+    el('p', { class: 'story', text: s.story }));
+  const acts = el('div', { class: 'row' });
+  const act = async (action, reason) => {
+    try { await api('review', { id: s.id, action, reason }); toast({ approve: '已核准並刊登', reject: '已退回', pending: '已改回待審核' }[action]); go('subs'); }
+    catch (x) { toast(errMsg(x.code), true); }
+  };
+  if (s.status !== 'approved') acts.append(el('button', { class: 'btn ok', onclick: () => act('approve') }, '✓ 核准刊登'));
+  if (s.status !== 'rejected') acts.append(el('button', { class: 'btn no', onclick: () => {
+    const rj = el('div', { class: 'reject' }, el('div', { class: 'presets' }, REJECT_PRESETS.map((p) => el('button', { type: 'button', onclick: () => { ta.value = p; } }, p))));
+    const ta = el('input', { type: 'text', maxlength: 200, placeholder: '退回原因（只有管理員看得到，可留空）' });
+    rj.append(ta, el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { class: 'btn no sm', onclick: () => act('reject', ta.value) }, '確定退回'), el('button', { class: 'btn ghost sm', onclick: () => rj.remove() }, '取消')));
+    info.append(rj);
+  } }, '✕ 退回'));
+  if (s.status !== 'pending') acts.append(el('button', { class: 'btn ghost', onclick: () => act('pending') }, '改回待審核'));
+  if (can('editor')) acts.append(el('button', { class: 'btn ghost', style: 'color:var(--no)', onclick: async () => {
+    if (!confirm(`確定要「永久刪除」投稿 #${s.id}「${s.title}」嗎？照片也會一起刪除，無法復原。`)) return;
+    try { await api('delete-submission', { id: s.id }); toast('已刪除'); go('subs'); } catch (x) { toast(errMsg(x.code), true); }
+  } }, '永久刪除'));
+  info.append(acts);
+  box.append(el('figure', { class: 'photo', onclick: () => src && lightbox(src) }, src ? el('img', { src, alt: s.title, loading: 'lazy' }) : el('div', { class: 'empty', text: '沒有照片' })), info);
+  return box;
+}
+
+/* ====================== 網站內容編輯 ====================== */
+const SECTION = {
+  origin: { name: '01 起源傳說', hint: '蘭獸自述的起源故事（第一人稱）。每一篇在網站上是一張卡片，點進去看全文。' },
+  personality: { name: '02 天賦鑑定', hint: '心理測驗的題目、選項，以及 8 種類型的結果文案。每個選項要對應到一種類型。' },
+  journey: { name: '03 冒險足跡', hint: '各地巡迴展歷（第三人稱、回顧口吻）。日期格式為「年.月」，例如 2026.03。儲存時會自動依日期排好（這裡越下面越新），網站上會倒過來顯示，最新的在最前面。' },
+  science: { name: '04 生態圖鑑', hint: '蘭花與蘭獸的科學知識，語氣親和。' },
+  quiz: { name: '06 知識闖關', hint: '蘭獸樂園裡的知識闖關題目：一個正確答案、幾個錯誤答案。' }
+};
+const LABEL = {
+  title: ['標題'], summary: ['卡片摘要', '約 18 字一句話，網站會自動加「…」'], body: ['內文'], photos: ['照片', '第一張是封面'], src: ['圖片'],
+  caption: ['圖說'], ai: ['標示「AI 生成示意圖」', '勾選後圖片右下角會出現小字標示'], focus: ['封面裁切位置', '可留空。例如 center 30% 表示偏上方'],
+  date: ['日期', '年.月，例如 2026.03'], lat: ['地圖緯度', '可留空'], lng: ['地圖經度', '可留空'],
+  questions: ['題目'], types: ['結果類型'], q: ['題目'], options: ['選項'], type: ['對應類型'], text: ['選項文字'],
+  right: ['正確答案'], wrong: ['錯誤答案'], key: ['類型代號', '例如「探索」；選項會用這個代號對應，改了要一起改選項'],
+  color: ['代表色'], icon: ['圖示', '一個 emoji'], name: ['名稱'], motto: ['一句話'], desc: ['說明'], skills: ['天賦技能'], stars: ['星等', '1～5'],
+  partner: ['最佳共生夥伴', '選一種類型'], partnerText: ['夥伴說明']
+};
+const LANGS = [['zh', '中文'], ['en', 'English'], ['ja', '日本語']];
+const LONG_KEYS = ['body'];
+const MID_KEYS = ['summary', 'desc', 'motto', 'partnerText', 'caption', 'text', 'q'];
+const isLangObj = (v) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => ['zh', 'en', 'ja'].includes(k)) && Object.values(v).every((x) => typeof x === 'string');
+const clone = (v) => JSON.parse(JSON.stringify(v));
+function blank(v) {   // 依照現有項目的樣子，做一個空白的新項目
+  if (Array.isArray(v)) return [];
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = blank(v[k]); if (isLangObj(v)) { o.zh = ''; o.en = ''; o.ja = ''; } return o; }
+  if (typeof v === 'boolean') return false;
+  if (typeof v === 'number') return 0;
+  return '';
+}
+const TEMPLATES = {
+  photos: { src: '', caption: { zh: '', en: '', ja: '' }, ai: false },
+  wrong: { zh: '', en: '', ja: '' },
+  skills: { name: { zh: '', en: '', ja: '' }, stars: 3 },
+  options: { type: '', text: { zh: '', en: '', ja: '' } }
+};
+function templateFor(key, arr) {
+  if (arr.length) return blank(arr[0]);
+  if (TEMPLATES[key]) return clone(TEMPLATES[key]);
+  return '';
+}
+function itemLabel(v, i) {
+  if (!v || typeof v !== 'object') return String(v || '');
+  const pick = (o) => (o && typeof o === 'object' ? (o.zh || o.en || o.ja) : o) || '';
+  return [v.date, pick(v.title) || pick(v.name) || pick(v.q) || pick(v.text) || (v.key ? v.key + '型' : '') || pick(v.caption) || (v.src || '') || pick(v)].filter(Boolean).join('　') || '（尚未填寫）';
+}
+const firstPhoto = (v) => v && Array.isArray(v.photos) && v.photos[0] && v.photos[0].src ? v.photos[0].src : (v && v.src) || '';
+const photoUrl = (src) => !src ? '' : (src.startsWith('/') || src.startsWith('http') ? src : '/' + src);
+
+/* 內文小寫法預覽（和網站 content-loader.js 的規則相同） */
+function md(src) {
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|#[\w-]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return String(src || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).map((b) => {
+    b = b.trim(); if (!b) return ''; const L = b.split('\n');
+    if (/^###\s+/.test(b)) return '<h4>' + inline(b.replace(/^###\s+/, '')) + '</h4>';
+    if (L.every((l) => /^>\s?/.test(l))) return '<blockquote>' + L.map((l) => inline(l.replace(/^>\s?/, ''))).join('<br>') + '</blockquote>';
+    if (L.every((l) => /^-\s+/.test(l))) return '<ul>' + L.map((l) => '<li>' + inline(l.replace(/^-\s+/, '')) + '</li>').join('') + '</ul>';
+    if (L.every((l) => /^\d+\.\s+/.test(l))) return '<ol>' + L.map((l) => '<li>' + inline(l.replace(/^\d+\.\s+/, '')) + '</li>').join('') + '</ol>';
+    return '<p>' + L.map(inline).join('<br>') + '</p>';
+  }).join('');
+}
+
+let ED = null;   // 目前編輯中的內容 { key, value, base }
+const markDirty = () => { DIRTY = true; const s = $('#saveState'); if (s) s.textContent = '⚠️ 有修改還沒儲存'; };
+
+async function pageContent(key) {
+  const d = await api('content/' + key);
+  let value = d.value, fromFile = false;
+  if (value == null) {   // 後台還沒存過，就從網站上的 content/*.json 讀
+    const r = await fetch('/content/' + key + '.json', { cache: 'no-store' });
+    value = await r.json(); fromFile = true;
+  }
+  ED = { key, value, base: d.updated_at || undefined };
+  const info = SECTION[key];
+  const m = $('#main'); m.innerHTML = '';
+  m.append(el('h2', { class: 'pt', text: info.name }), el('p', { class: 'sub', text: info.hint }));
+  if (key !== 'personality' && key !== 'quiz') m.append(el('div', { class: 'mdhelp', html: '內文小寫法：<code>### 小標</code>　<code>- 清單</code>　<code>1. 編號清單</code>　<code>&gt; 引言</code>　<code>**粗體**</code>　<code>*斜體*</code>　<code>[文字](https://網址)</code>　段落之間空一行。英文、日文沒填的話，網站會先顯示中文。' }));
+  const search = el('input', { type: 'text', placeholder: '搜尋標題…', oninput: () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('#edRoot > .node').forEach((n) => { n.hidden = q && !n.dataset.label.toLowerCase().includes(q); });
+  } });
+  if (Array.isArray(value)) m.append(el('div', { class: 'ed-top' }, search, el('button', { class: 'btn ghost sm', onclick: () => document.querySelectorAll('#edRoot details').forEach((x) => { x.open = false; }) }, '全部收合')));
+  const root = el('div', { id: 'edRoot' });
+  m.append(root);
+  if (Array.isArray(value)) renderArray(root, value, key, true);
+  else renderObject(root, value);
+
+  const hist = el('select', { onchange: async () => {
+    if (!hist.value) return;
+    if (!confirm('要把編輯畫面換成這個舊版本嗎？換了之後要按「儲存並發布」才會生效。')) { hist.value = ''; return; }
+    try { const v = await api('content/' + key + '/' + hist.value); ED.value = v.value; root.innerHTML = ''; Array.isArray(v.value) ? renderArray(root, v.value, key, true) : renderObject(root, v.value); markDirty(); toast('已載入舊版本，確認沒問題後請按儲存'); }
+    catch (x) { toast(errMsg(x.code), true); }
+    hist.value = '';
+  } }, el('option', { value: '', text: d.history.length ? '還原舊版本…（' + d.history.length + ' 版）' : '還沒有舊版本' }), d.history.map((h) => el('option', { value: h.id, text: fmtTime(h.saved_at) + '　' + (h.saved_by || '') + ' 之前的版本' })));
+  const saveBtn = el('button', { class: 'btn', onclick: () => saveContent(saveBtn) }, '儲存並發布');
+  m.append(el('div', { class: 'savebar' },
+    el('span', { class: 'st', id: 'saveState', text: fromFile ? '目前顯示的是網站原本的內容（後台還沒存過）' : `最後更新：${fmtTime(d.updated_at)}　${d.updated_by || ''}` }),
+    hist, el('a', { href: '/', target: '_blank', rel: 'noopener', style: 'color:#dbe9e1' }, '開網站看看'), saveBtn));
+}
+async function saveContent(btn) {
+  const problems = checkContent(ED.key, ED.value);
+  if (problems.length && !confirm('有些地方還沒填：\n\n' + problems.slice(0, 8).join('\n') + (problems.length > 8 ? '\n…' : '') + '\n\n還是要儲存嗎？')) return;
+  btn.disabled = true; btn.textContent = '儲存中…';
+  if (ED.key === 'journey') {   // 依日期由舊到新排好（網站會倒過來顯示）；沒填日期的放最後
+    const order = ED.value.map((v, i) => [v, i]);
+    order.sort((a, b) => String(a[0].date || '9999.99').localeCompare(String(b[0].date || '9999.99')) || a[1] - b[1]);
+    const sorted = order.map((x) => x[0]);
+    const moved = sorted.some((v, i) => v !== ED.value[i]);
+    ED.value.splice(0, ED.value.length, ...sorted);
+    if (moved) { const root = $('#edRoot'); renderArray(root, ED.value, 'journey', true); }
+  }
+  try {
+    const r = await api('content/' + ED.key, { value: ED.value, base: ED.base });
+    ED.base = r.updated_at; DIRTY = false;
+    $('#saveState').textContent = '✓ 已儲存並發布（' + fmtTime(r.updated_at) + '），網站重新整理就會看到';
+    toast('已儲存，網站已更新');
+  } catch (x) { toast(errMsg(x.code) + (x.data && x.data.src ? '：' + x.data.src.join('、') : ''), true); }
+  btn.disabled = false; btn.textContent = '儲存並發布';
+}
+function checkContent(key, v) {
+  const out = [];
+  if (Array.isArray(v) && key !== 'quiz') v.forEach((it, i) => {
+    if (!it.title || !it.title.zh) out.push(`第 ${i + 1} 篇：中文標題空白`);
+    if (key === 'journey' && it.date && !/^\d{4}\.\d{2}$/.test(it.date)) out.push(`第 ${i + 1} 篇：日期格式要像 2026.03`);
+    (it.photos || []).forEach((p, j) => { if (!p.src) out.push(`第 ${i + 1} 篇：第 ${j + 1} 張照片沒有圖片`); });
+  });
+  if (key === 'quiz') v.forEach((it, i) => { if (!it.q || !it.q.zh) out.push(`第 ${i + 1} 題：中文題目空白`); if (!it.right || !it.right.zh) out.push(`第 ${i + 1} 題：沒有正確答案`); });
+  return out;
+}
+
+function renderObject(box, obj, parentKey) {
+  for (const k of Object.keys(obj)) box.append(renderField(obj, k));
+}
+function fieldWrap(k, ...kids) {
+  const [name, s] = LABEL[k] || [k];
+  return el('div', { class: 'fld' }, el('div', { class: 'lb' }, name, s ? el('span', { class: 's', text: s }) : null), ...kids);
+}
+function renderField(obj, k) {
+  const v = obj[k];
+  if (isLangObj(v) || (k in LABEL && v && typeof v === 'object' && !Array.isArray(v) && ('zh' in v))) return fieldWrap(k, langEditor(obj, k));
+  if (Array.isArray(v)) { const b = el('div'); renderArray(b, v, k, false); return fieldWrap(k, b); }
+  if (v && typeof v === 'object') { const b = el('div'); renderObject(b, v, k); return fieldWrap(k, b); }
+  if (k === 'src') return fieldWrap(k, imageField(obj, k));
+  if (typeof v === 'boolean') return el('label', { class: 'fld', style: 'display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px' }, el('input', { type: 'checkbox', checked: v, onchange: (e) => { obj[k] = e.target.checked; markDirty(); } }), (LABEL[k] || [k])[0], (LABEL[k] || [])[1] ? el('span', { class: 's', style: 'font-weight:400;color:var(--muted);font-size:12.5px', text: '（' + LABEL[k][1] + '）' }) : null);
+  if (k === 'color') return fieldWrap(k, el('div', { class: 'row' }, el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(v) ? v : '#888888', oninput: (e) => { obj[k] = e.target.value; markDirty(); } })));
+  if ((k === 'type' || k === 'partner') && ED.key === 'personality') {
+    const keys = ED.value.types.map((t) => t.key);
+    return fieldWrap(k, el('select', { onchange: (e) => { obj[k] = e.target.value; markDirty(); } }, el('option', { value: '', text: '（請選擇）' }), keys.map((x) => el('option', { value: x, text: x + '型', selected: x === v }))));
+  }
+  if (k === 'lat' || k === 'lng' || typeof v === 'number' || v === null) {
+    return fieldWrap(k, el('input', { type: 'number', step: 'any', value: v == null ? '' : v, style: 'max-width:200px', oninput: (e) => { obj[k] = e.target.value === '' ? null : Number(e.target.value); markDirty(); } }));
+  }
+  return fieldWrap(k, el('input', { type: 'text', value: v == null ? '' : v, oninput: (e) => { obj[k] = e.target.value; markDirty(); refreshLabels(); } }));
+}
+function langEditor(obj, k) {
+  const v = obj[k];
+  for (const [l] of LANGS) if (typeof v[l] !== 'string') v[l] = '';
+  if (LONG_KEYS.includes(k)) {   // 內文：一次編一種語言，畫面比較寬
+    let cur = 'zh';
+    const ta = el('textarea', { rows: 14, oninput: () => { v[cur] = ta.value; markDirty(); if (!pv.hidden) pv.innerHTML = md(ta.value); } });
+    const pv = el('div', { class: 'preview', hidden: true });
+    const tabs = el('div', { class: 'lt' });
+    const sel = (l) => { cur = l; ta.value = v[l]; tabs.querySelectorAll('button[data-l]').forEach((b) => b.classList.toggle('on', b.dataset.l === l)); if (!pv.hidden) pv.innerHTML = md(ta.value); };
+    LANGS.forEach(([l, n]) => tabs.append(el('button', { type: 'button', 'data-l': l, onclick: () => sel(l) }, n)));
+    tabs.append(el('button', { type: 'button', class: 'pv', onclick: (e) => { pv.hidden = !pv.hidden; e.target.textContent = pv.hidden ? '預覽' : '關閉預覽'; pv.innerHTML = md(ta.value); } }, '預覽'));
+    const box = el('div', { class: 'tri long' }, el('div', {}, tabs, ta, pv));
+    sel('zh');
+    return box;
+  }
+  const mid = MID_KEYS.includes(k);
+  return el('div', { class: 'tri' }, LANGS.map(([l, n]) => el('div', {}, el('span', { text: n }),
+    mid ? el('textarea', { rows: 2, oninput: (e) => { v[l] = e.target.value; markDirty(); if (l === 'zh') refreshLabels(); } }, v[l])
+        : el('input', { type: 'text', value: v[l], oninput: (e) => { v[l] = e.target.value; markDirty(); if (l === 'zh') refreshLabels(); } }))));
+}
+function imageField(obj, k) {
+  const img = el('img', { src: photoUrl(obj[k]), alt: '', onerror: () => { img.style.opacity = '.3'; }, onload: () => { img.style.opacity = '1'; }, onclick: () => obj[k] && lightbox(photoUrl(obj[k])), style: 'cursor:zoom-in' });
+  const path = el('input', { type: 'text', value: obj[k] || '', placeholder: '例如 /images/2026-warsaw/01.jpg', onchange: () => { obj[k] = path.value.trim(); img.src = photoUrl(obj[k]); markDirty(); refreshLabels(); } });
+  const file = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: async () => {
+    const f = file.files[0]; if (!f) return;
+    up.disabled = true; up.textContent = '上傳中…';
+    try {
+      const photo = await shrinkImage(f);
+      const r = await api('media', { photo });
+      obj[k] = r.src; path.value = r.src; img.src = r.src; markDirty(); refreshLabels(); toast('圖片已上傳，記得按「儲存並發布」');
+    } catch (x) { toast(errMsg(x.code || x.message), true); }
+    up.disabled = false; up.textContent = '上傳新圖片'; file.value = '';
+  } });
+  const up = el('button', { type: 'button', class: 'btn ghost sm', onclick: () => file.click() }, '上傳新圖片');
+  return el('div', { class: 'imgf' }, img, el('div', {}, el('div', { class: 'row', style: 'margin-bottom:6px' }, up, file), path,
+    el('p', { class: 'hint', style: 'margin:6px 0 0;font-size:12.5px', text: '上傳的圖片會自動縮小到最長邊 1920 像素。橫式 16:9 或 4:3 的照片最適合當封面。' })));
+}
+function refreshLabels() {
+  document.querySelectorAll('#edRoot details.node').forEach((d) => {
+    if (!d._val) return;
+    const t = itemLabel(d._val);
+    const s = d.querySelector(':scope > summary .ttl'); if (s) s.textContent = t;
+    d.dataset.label = t;
+    const th = d.querySelector(':scope > summary .thumb'); if (th) th.src = photoUrl(firstPhoto(d._val));
+  });
+}
+function renderArray(box, arr, key, top) {
+  box.innerHTML = '';
+  const rerender = () => { renderArray(box, arr, key, top); markDirty(); };
+  const prim = arr.length ? typeof arr[0] !== 'object' : false;
+  arr.forEach((it, i) => {
+    const acts = el('span', { class: 'acts' },
+      el('button', { type: 'button', title: '往上移', onclick: (e) => { e.preventDefault(); if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; rerender(); } } }, '↑'),
+      el('button', { type: 'button', title: '往下移', onclick: (e) => { e.preventDefault(); if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; rerender(); } } }, '↓'),
+      top ? el('button', { type: 'button', title: '複製一份', onclick: (e) => { e.preventDefault(); arr.splice(i + 1, 0, clone(it)); rerender(); } }, '複製') : null,
+      el('button', { type: 'button', class: 'del', title: '刪除', onclick: (e) => { e.preventDefault(); if (confirm('確定要刪除「' + itemLabel(it) + '」嗎？（按儲存前都還可以重新整理放棄修改）')) { arr.splice(i, 1); rerender(); } } }, '刪除'));
+    if (it && typeof it === 'object' && !isLangObj(it)) {
+      const th = firstPhoto(it);
+      const d = el('details', { class: 'node', open: !top && arr.length <= 3 ? true : null, 'data-label': itemLabel(it) },
+        el('summary', {}, el('span', { class: 'no', text: i + 1 }), top && key !== 'quiz' && key !== 'personality' ? el('img', { class: 'thumb', src: photoUrl(th), alt: '' }) : null, el('span', { class: 'ttl', text: itemLabel(it) }), acts));
+      d._val = it;
+      const inner = el('div', { class: 'in' });
+      d.append(inner);
+      let built = false;
+      d.addEventListener('toggle', () => { if (d.open && !built) { renderObject(inner, it, key); built = true; } });
+      if (d.open) { renderObject(inner, it, key); built = true; }
+      box.append(d);
+    } else if (isLangObj(it)) {
+      const holder = { v: it };
+      box.append(el('div', { class: 'node', style: 'padding:8px 12px' }, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, el('b', { text: '#' + (i + 1) }), acts), langEditorFor(holder)));
+    } else {
+      box.append(el('div', { class: 'row', style: 'margin-bottom:6px' }, el('input', { type: 'text', value: it, oninput: (e) => { arr[i] = e.target.value; markDirty(); } }), acts));
+    }
+  });
+  const addName = { photos: '新增照片', wrong: '新增錯誤答案', options: '新增選項', skills: '新增天賦技能', questions: '新增題目', types: '新增類型' }[key] || (top ? '新增一篇' : '新增');
+  box.append(el('button', { type: 'button', class: 'addbtn', onclick: () => {
+    const t = templateFor(key, arr);
+    arr.push(t);
+    rerender();
+    const target = [...box.querySelectorAll(':scope > details.node')].pop();
+    if (target) { target.open = true; target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  } }, '＋ ' + addName));
+}
+function langEditorFor(holder) {
+  const fake = { x: holder.v };
+  return langEditor(fake, 'x');
+}
+
+/* ====================== 跑酷排行榜 ====================== */
+async function pageScores() {
+  const d = await api('scores');
+  const m = $('#main');
+  m.innerHTML = '<h2 class="pt">跑酷排行榜</h2><p class="sub">網站上顯示前 10 名（同一個暱稱只算最高分）。看到不雅的暱稱或不合理的分數，可以在這裡刪除。</p>';
+  if (!d.items.length) { m.append(el('p', { class: 'empty', text: '還沒有人上榜。' })); return; }
+  const tb = el('table', {}, el('tr', {}, ['暱稱', '分數', '公尺', '蘭花', '時間', ''].map((h) => el('th', { text: h }))));
+  d.items.forEach((s) => tb.append(el('tr', {}, el('td', { text: s.nickname }), el('td', {}, el('b', { text: s.score })), el('td', { text: s.meters }), el('td', { text: s.orchids }), el('td', { text: fmtTime(s.created_at) }),
+    el('td', {}, el('div', { class: 'row' },
+      el('button', { class: 'btn ghost sm', onclick: async () => { if (!confirm('刪除這一筆成績？')) return; try { await api('scores', { id: s.id }); toast('已刪除'); go('scores'); } catch (x) { toast(errMsg(x.code), true); } } }, '刪除這筆'),
+      el('button', { class: 'btn ghost sm', style: 'color:var(--no)', onclick: async () => { if (!confirm(`刪除暱稱「${s.nickname}」的所有成績？`)) return; try { const r = await api('scores', { nickname: s.nickname }); toast(`已刪除 ${r.removed} 筆`); go('scores'); } catch (x) { toast(errMsg(x.code), true); } } }, '刪除此暱稱全部'))))));
+  m.append(el('div', { class: 'card' }, tb));
+}
+
+/* ====================== 帳號管理 ====================== */
+async function pageUsers() {
+  const d = await api('users');
+  const m = $('#main'); m.innerHTML = '';
+  m.append(el('h2', { class: 'pt', text: '帳號管理' }),
+    el('p', { class: 'sub', html: '每個人用自己的帳號登入，不要共用。<br>・<b>基礎管理者</b>：看儀表板、審核投稿（核准、退回）<br>・<b>中級管理者</b>：再加上修改起源傳說、冒險足跡、生態圖鑑的文字與照片，以及永久刪除投稿<br>・<b>高級管理者</b>：全部功能，包含天賦鑑定、知識闖關、排行榜、帳號管理、操作紀錄' }));
+  const tb = el('table', {}, el('tr', {}, ['帳號', '顯示名稱', '等級', '狀態', '最後登入', ''].map((h) => el('th', { text: h }))));
+  d.items.forEach((u) => {
+    const self = u.id === d.me;
+    const locked = u.locked_until && new Date(u.locked_until) > new Date();
+    const role = el('select', { disabled: self, style: 'width:auto', onchange: async () => { try { await api('users', { op: 'update', id: u.id, role: role.value }); toast('已更新等級'); } catch (x) { toast(errMsg(x.code), true); go('users'); } } },
+      ['basic', 'editor', 'super'].map((r) => el('option', { value: r, text: ROLE_NAME[r], selected: r === u.role })));
+    tb.append(el('tr', {}, el('td', { text: u.username + (self ? '（我）' : '') }), el('td', { text: u.display_name }), el('td', {}, role),
+      el('td', {}, u.active ? (locked ? el('span', { class: 'chip pending', text: '暫時鎖住' }) : el('span', { class: 'chip approved', text: '啟用中' })) : el('span', { class: 'chip off', text: '已停用' })),
+      el('td', { text: u.last_login_at ? fmtTime(u.last_login_at) : '從未登入' }),
+      el('td', {}, el('div', { class: 'row' },
+        self ? null : el('button', { class: 'btn ghost sm', onclick: async () => { try { await api('users', { op: 'update', id: u.id, active: !u.active }); toast(u.active ? '已停用' : '已啟用'); go('users'); } catch (x) { toast(errMsg(x.code), true); } } }, u.active ? '停用' : '啟用'),
+        el('button', { class: 'btn ghost sm', onclick: async () => {
+          const pw = prompt(`幫「${u.display_name}」設定新密碼（至少 10 個字，要有英文和數字）：`); if (!pw) return;
+          try { await api('users', { op: 'reset_password', id: u.id, password: pw }); toast('已設定新密碼，請用安全的方式告訴對方'); } catch (x) { toast(errMsg(x.code), true); }
+        } }, '重設密碼'),
+        locked ? el('button', { class: 'btn ghost sm', onclick: async () => { await api('users', { op: 'unlock', id: u.id }); toast('已解鎖'); go('users'); } }, '解鎖') : null))));
+  });
+  m.append(el('div', { class: 'card' }, tb));
+  const f = el('form', { class: 'card', onsubmit: async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    try { await api('users', { op: 'create', ...v }); toast('已新增帳號'); go('users'); } catch (x) { $('#nuErr').textContent = errMsg(x.code); }
+  } },
+    el('h3', { text: '新增帳號' }),
+    el('p', { class: 'hint', text: '建好後，把帳號和密碼用安全的方式（當面或電話）告訴同事，請對方登入後到「修改我的密碼」改成自己的密碼。' }),
+    el('div', { class: 'grid2' },
+      el('label', { class: 'f' }, '登入帳號', el('span', { class: 's', text: '英文小寫、數字，3～30 字，例如 wang.xm' }), el('input', { type: 'text', name: 'username', required: true, pattern: '[a-z0-9_.\\-]{3,30}' })),
+      el('label', { class: 'f' }, '顯示名稱', el('span', { class: 's', text: '例如：王小明（會記在操作紀錄）' }), el('input', { type: 'text', name: 'display_name', required: true, maxlength: 30 })),
+      el('label', { class: 'f' }, '初始密碼', el('span', { class: 's', text: '至少 10 個字，要有英文和數字' }), el('input', { type: 'text', name: 'password', required: true, minlength: 10, autocomplete: 'off' })),
+      el('label', { class: 'f' }, '等級', el('span', { class: 's', text: '之後可以再調整' }), el('select', { name: 'role' }, ['basic', 'editor', 'super'].map((r) => el('option', { value: r, text: ROLE_NAME[r] }))))),
+    el('button', { class: 'btn', type: 'submit' }, '新增帳號'), el('p', { class: 'err', id: 'nuErr' }));
+  m.append(f);
+}
+
+/* ====================== 操作紀錄 ====================== */
+const ACTION = { setup: '建立第一個帳號', change_password: '修改自己的密碼', update_content: '修改網站內容', upload_photo: '上傳圖片', approve_submission: '核准投稿', reject_submission: '退回投稿', unreview_submission: '投稿改回待審核', delete_submission: '刪除投稿', delete_score: '刪除排行榜成績', delete_scores: '刪除暱稱全部成績', create_admin: '新增帳號', update_admin: '修改帳號', reset_password: '重設他人密碼', unlock_admin: '解鎖帳號', login_locked: '帳號因密碼錯誤被鎖', import_supabase: '搬入舊投稿' };
+async function pageAudit() {
+  const d = await api('audit');
+  const m = $('#main');
+  m.innerHTML = '<h2 class="pt">操作紀錄</h2><p class="sub">最近 300 筆：誰、什麼時候、做了什麼。</p>';
+  if (!d.items.length) { m.append(el('p', { class: 'empty', text: '還沒有紀錄。' })); return; }
+  const tb = el('table', {}, el('tr', {}, ['時間', '誰', '做了什麼', '對象'].map((h) => el('th', { text: h }))));
+  d.items.forEach((a) => {
+    let extra = '';
+    try { const x = JSON.parse(a.detail || 'null'); if (x && x.reason) extra = '（原因：' + x.reason + '）'; if (x && x.added !== undefined) extra = `（新增 ${x.added}、略過 ${x.skipped}）`; if (x && x.role) extra = '（' + (ROLE_NAME[x.role] || x.role) + (x.active === false ? '，停用' : '') + '）'; } catch (e) {}
+    tb.append(el('tr', {}, el('td', { text: fmtTime(a.at) }), el('td', { text: a.admin_name || '—' }), el('td', { text: ACTION[a.action] || a.action }), el('td', { text: (a.target || '') + extra })));
+  });
+  m.append(el('div', { class: 'card' }, tb));
+}
+
+/* ====================== 我的密碼 ====================== */
+function pageMe() {
+  const m = $('#main'); m.innerHTML = '';
+  const f = el('form', { class: 'card', style: 'max-width:480px', onsubmit: async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    if (v.next !== v.again) { $('#pwErr').textContent = '兩次輸入的新密碼不一樣。'; return; }
+    try { await api('password', { current: v.current, next: v.next }); f.reset(); $('#pwErr').textContent = ''; toast('密碼已更新'); } catch (x) { $('#pwErr').textContent = errMsg(x.code); }
+  } },
+    el('label', { class: 'f' }, '目前的密碼', el('input', { type: 'password', name: 'current', required: true, autocomplete: 'current-password' })),
+    el('label', { class: 'f' }, '新密碼', el('span', { class: 's', text: '至少 10 個字，要有英文和數字' }), el('input', { type: 'password', name: 'next', required: true, minlength: 10, autocomplete: 'new-password' })),
+    el('label', { class: 'f' }, '再輸入一次新密碼', el('input', { type: 'password', name: 'again', required: true, minlength: 10, autocomplete: 'new-password' })),
+    el('button', { class: 'btn', type: 'submit' }, '更新密碼'), el('p', { class: 'err', id: 'pwErr' }));
+  m.append(el('h2', { class: 'pt', text: '修改我的密碼' }), el('p', { class: 'sub', text: `帳號：${ME.username}（${ME.display_name}）。改密碼後，其他電腦上的登入會自動登出。` }), f);
+}
+
+boot();
+</script>
+</body>
+</html>
