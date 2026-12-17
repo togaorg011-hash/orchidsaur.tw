@@ -138,7 +138,7 @@
     .game-overlay .game-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a7232}
     /* 蘭獸夾娃娃 */
     .claw-wrap{max-width:760px;margin:0 auto}
-    .claw-area{position:relative;width:100%;height:400px;margin-top:14px;border:2px solid var(--line);border-radius:20px;overflow:hidden;background:#f6efe2;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+    .claw-area{position:relative;width:100%;height:400px;margin-top:14px;border:6px solid #2b6a50;border-radius:22px;overflow:hidden;background:#f6efe2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 10px 24px rgba(0,0,0,.18),0 10px 0 #1d4a3a,0 18px 30px rgba(0,0,0,.18);outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
     .claw-area canvas{display:block;width:100%;height:100%}
     .claw-ctrl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px}
     .claw-ctrl button{border:0;border-radius:999px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -162,6 +162,18 @@
     .claw-slot .ct{font-size:12px;color:var(--muted)}
     .claw-slot:not(.got) .nm{color:#a8b0aa}
     .claw-prize[hidden]{display:none}
+    .claw-area.claw-bump{animation:clawBump .55s cubic-bezier(.36,.07,.19,.97)}
+    @keyframes clawBump{10%,90%{transform:translate(-1px,0) rotate(-.2deg)}20%,80%{transform:translate(3px,-1px) rotate(.4deg)}30%,50%,70%{transform:translate(-5px,1px) rotate(-.6deg)}40%,60%{transform:translate(5px,-1px) rotate(.6deg)}}
+    .claw-prize .card{position:relative;animation:clawCardIn .75s cubic-bezier(.2,.9,.3,1.25) both;transform-style:preserve-3d}
+    @keyframes clawCardIn{0%{opacity:0;transform:perspective(900px) rotateY(-95deg) scale(.55)}60%{opacity:1;transform:perspective(900px) rotateY(14deg) scale(1.05)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+    .claw-prize .stage{position:relative;display:flex;justify-content:center;align-items:flex-end;margin:4px 0 0;min-height:110px}
+    .claw-prize .rays{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,215,90,.38) 0 12deg,rgba(255,215,90,0) 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);animation:clawSpin 7s linear infinite;pointer-events:none}
+    @keyframes clawSpin{to{transform:rotate(360deg)}}
+    .claw-prize .stage canvas{position:relative;filter:drop-shadow(0 10px 8px rgba(40,30,10,.28));animation:clawFloat 2.4s ease-in-out infinite}
+    @keyframes clawFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+    .claw-prize .tag{animation:clawPulse 1.4s ease-in-out infinite}
+    @keyframes clawPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @media (prefers-reduced-motion:reduce){.claw-area.claw-bump,.claw-prize .card,.claw-prize .rays,.claw-prize .stage canvas,.claw-prize .tag{animation:none}}
     .claw-prize{position:absolute;inset:0;z-index:3;display:flex;align-items:center;overflow:auto;justify-content:center;padding:16px;background:rgba(20,40,30,.45)}
     .claw-prize .card{background:var(--paper);border-radius:22px;max-width:340px;width:100%;padding:14px 18px 14px;margin:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.25);border-top:8px solid var(--c,#2b6a50)}
     .claw-prize .tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;background:var(--c,#2b6a50)}
@@ -2186,7 +2198,8 @@
 
     /* ===== 蘭獸夾娃娃：8 種天賦類型的蘭獸娃娃，夾到就收進收集冊（存在這台裝置的瀏覽器裡） ===== */
     var CLAW_KEY = 'orchidsaur-claw-v1';
-    var claw = { on: false, raf: 0, last: 0, W: 0, H: 0, k: 1, cv: null, g: null, sprites: {}, imgs: null, pile: [], falling: [],
+    var CLAW_REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var claw = { shk: 0, flash: 0, fx: [], pop: null, on: false, raf: 0, last: 0, W: 0, H: 0, k: 1, cv: null, g: null, sprites: {}, imgs: null, pile: [], falling: [],
       x: 0, tx: null, vx: 0, dir: 0, sway: 0, swayT: 0, cable: 0, open: 1, state: 'idle', held: null, grip: 0, slipAt: -1, carrySlip: false, msgKey: null, msgVals: null, msgMiss: false, store: null };
     function clawLoad() { try { claw.store = JSON.parse(localStorage.getItem(CLAW_KEY)) || null; } catch (e) {} if (!claw.store || !claw.store.c) claw.store = { c: {}, p: 0 }; }
     function clawSave() { try { localStorage.setItem(CLAW_KEY, JSON.stringify(claw.store)); } catch (e) {} }
@@ -2398,7 +2411,7 @@
       let s = t[claw.msgKey]; if (Array.isArray(s)) s = s[claw.msgVals.i % s.length];
       m.textContent = clawFmt(s, claw.msgVals); m.className = 'claw-msg' + (claw.msgMiss ? ' miss' : '');
     }
-    function clawBusy() { return claw.state !== 'idle' || !document.getElementById('clawPrize').hidden; }
+    function clawBusy() { return claw.state !== 'idle' || !!claw.pop || !document.getElementById('clawPrize').hidden; }
     function clawGrab() {
       if (!claw.on || clawBusy()) return;
       claw.dir = 0; claw.tx = null; claw.state = 'down'; claw.store.p++; clawSave();
@@ -2429,19 +2442,19 @@
 
       if (claw.state === 'down') {
         claw.cable += 230 * k * dt; claw.open = Math.min(1, claw.open + dt * 3);
-        if (claw.cable >= claw.downTo) { claw.cable = claw.downTo; claw.state = 'close'; claw.timer = 0; }
+        if (claw.cable >= claw.downTo) { claw.cable = claw.downTo; claw.state = 'close'; claw.timer = 0; clawShake(claw.target ? 3 : 4); }
       } else if (claw.state === 'close') {
         claw.timer += dt; claw.open = Math.max(0, 1 - claw.timer / 0.4);
         if (claw.timer >= 0.5) {
           const cx = claw.x + claw.sway, p = claw.target;
-          const off = p ? Math.abs(cx - p.x) / (clawPw(p) / 2.2) : 9;
-          if (p && off < 0.95) {
+          const off = p ? Math.abs(cx - p.x) / (clawPw(p) / 2) : 9;
+          if (p && off < 1) {
             claw.held = p; claw.pile.splice(claw.pile.indexOf(p), 1);
             claw.grip = 1 - off;
-            /* 抓得越正越穩：正中間約 8 成撐得住，偏一點就很容易滑掉 */
-            const keep = Math.max(0.05, Math.min(0.8, 1.05 * claw.grip - 0.2));
+            /* 抓得越正越穩：正中間約 9 成撐得住，偏一點還是容易滑掉（一般玩家大約 3 次中 1 次以上） */
+            const keep = Math.max(0.12, Math.min(0.9, 1.15 * claw.grip - 0.02));
             claw.slipAt = Math.random() < keep ? -1 : 0.25 + Math.random() * 0.6;
-            claw.carrySlip = Math.random() < (claw.grip > 0.75 ? 0.08 : 0.3);
+            claw.carrySlip = Math.random() < (claw.grip > 0.6 ? 0.05 : 0.18);
             claw.heldDx = p.x - cx;
           } else claw.held = null;
           claw.state = 'up';
@@ -2475,9 +2488,12 @@
         if (f.y >= ground) {
           claw.falling.splice(i, 1);
           if (inChute) clawWin(f.p);
-          else { f.p.y = f.restY; f.p.x = f.x; f.p.rot = (Math.random() - 0.5) * 0.5; claw.pile.push(f.p); claw.pile.sort((a, b) => a.y - b.y); }
+          else { f.p.y = f.restY; f.p.x = f.x; f.p.rot = (Math.random() - 0.5) * 0.5; claw.pile.push(f.p); claw.pile.sort((a, b) => a.y - b.y); clawShake(5); clawPuff(f.x, f.restY); }
         }
       }
+      claw.shk *= Math.exp(-dt * 7);
+      claw.flash = Math.max(0, (claw.flash || 0) - dt * 2.2);
+      clawFxStep(dt);
       clawDraw();
       claw.raf = requestAnimationFrame(clawTick);
     }
@@ -2498,7 +2514,8 @@
       clawAddPlush();
       clawRenderBook();
       const all = clawTypes().every(x => c[x.key]);
-      clawShowPrize(t, first ? 'new' : 'dup', first && all);
+      clawCelebrate(p, first);
+      setTimeout(() => { claw.pop = null; clawShowPrize(t, first ? 'new' : 'dup', first && all); }, CLAW_REDUCED ? 200 : 1150);
     }
     function clawShowPrize(t, mode, allNow) {
       const box = document.getElementById('clawPrize'), tx = clawTxt(), cnt = claw.store.c[t.key] || 0;
@@ -2517,7 +2534,10 @@
       const test = document.createElement('button'); test.type = 'button'; test.className = 'test'; test.textContent = tx.clawTest;
       test.onclick = () => { box.hidden = true; go('test'); };
       row.append(again, test);
-      card.append(tag, cv, h4, ttl, motto, row);
+      const stage = document.createElement('div'); stage.className = 'stage';
+      if (mode !== 'view') { const rays = document.createElement('div'); rays.className = 'rays'; stage.appendChild(rays); }
+      stage.appendChild(cv);
+      card.append(tag, stage, h4, ttl, motto, row);
       box.appendChild(card); box.hidden = false; again.focus({ preventScroll: true });
     }
     function clawRenderBook() {
@@ -2557,46 +2577,167 @@
       clawShowMsg(); clawRenderBook();
     };
 
+    function clawShake(a) { if (!CLAW_REDUCED) claw.shk = Math.max(claw.shk, a * claw.k + 1); }
+    function clawPuff(x, y) {   /* 娃娃落地揚起的小灰塵 */
+      for (let i = 0; i < 8; i++) claw.fx.push({ kind: 'dust', x: x + (Math.random() - 0.5) * claw.pw * 0.6, y: y - 4, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 40, life: 0.6, t: 0, r: 4 + Math.random() * 5 });
+    }
+    function clawCelebrate(p, first) {
+      const cx = claw.chuteW / 2 + 8, cy = claw.floor - 70 * claw.k;
+      clawShake(first ? 12 : 9); claw.flash = 1;
+      const area = document.getElementById('clawArea');
+      if (!CLAW_REDUCED) { area.classList.remove('claw-bump'); void area.offsetWidth; area.classList.add('claw-bump'); }
+      const cols = [p.t.color || '#2b6a50', '#ffd34d', '#ff7a8a', '#6cc3ff', '#7ccb68', '#ffffff', '#c69542'];
+      const n = CLAW_REDUCED ? 20 : (first ? 90 : 55);
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, sp = (380 + Math.random() * 520) * claw.k;
+        claw.fx.push({ kind: Math.random() < 0.22 ? 'star' : 'conf', x: cx, y: cy, vx: Math.cos(a) * sp + 120 * claw.k, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, flip: Math.random() * 6, vf: 6 + Math.random() * 10, c: cols[i % cols.length], w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, life: 2.2 + Math.random(), t: 0 });
+      }
+      claw.pop = { p: p, t: 0, first: first };
+    }
+    function clawFxStep(dt) {
+      for (let i = claw.fx.length - 1; i >= 0; i--) {
+        const f = claw.fx[i]; f.t += dt;
+        if (f.t > f.life || f.y > claw.H + 40) { claw.fx.splice(i, 1); continue; }
+        if (f.kind === 'dust') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 30 * dt; continue; }
+        f.vy += 900 * claw.k * dt; f.vx *= Math.exp(-dt * 1.6); f.vy *= Math.exp(-dt * 0.9);
+        f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; f.flip += f.vf * dt;
+      }
+      if (claw.pop) claw.pop.t += dt;
+    }
+    function clawStar(g, x, y, r, c) {
+      g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + i * Math.PI / 5; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fillStyle = c; g.fill();
+    }
+
     function clawDraw() {
-      const g = claw.g, W = claw.W, H = claw.H, k = claw.k;
+      const g = claw.g, W = claw.W, H = claw.H, k = claw.k, now = performance.now() / 1000;
+      g.setTransform(claw.cv.width / W, 0, 0, claw.cv.height / H, 0, 0);
       g.clearRect(0, 0, W, H);
-      /* 機台背景 */
-      const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff7ea'); bg.addColorStop(1, '#f1e4cc'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((i * 137) % W, 60 + (i * 53) % (H - 120), 10 + i * 4, 0, Math.PI * 2); g.fill(); }
-      /* 出口 */
-      const cw = claw.chuteW;
-      g.fillStyle = '#e7d3b3'; g.fillRect(8, claw.floor - 70 * k, cw, H);
-      g.fillStyle = '#3c2f22'; g.fillRect(14, claw.floor - 64 * k, cw - 12, H);
-      g.strokeStyle = '#c69542'; g.lineWidth = 4; g.strokeRect(8, claw.floor - 70 * k, cw, H);
-      g.fillStyle = '#c69542'; g.font = '700 ' + Math.round(14 * Math.max(k, 0.8)) + 'px Arial,sans-serif'; g.textAlign = 'center';
-      g.fillText('▼ ' + ({ zh: '出口', en: 'EXIT', ja: '出口' }[currentLang] || '出口'), 8 + cw / 2, claw.floor - 78 * k);
-      /* 娃娃堆 */
+      g.save();
+      if (claw.shk > 0.3) g.translate((Math.random() - 0.5) * claw.shk * 2, (Math.random() - 0.5) * claw.shk * 1.4);
+      const cw = claw.chuteW, fl = claw.floor, depth = 26 * k;
+
+      /* 後牆：中間亮、四周暗，做出箱子的深度 */
+      const bg = g.createRadialGradient(W * 0.55, H * 0.45, 20, W * 0.55, H * 0.45, Math.max(W, H) * 0.75);
+      bg.addColorStop(0, '#fff8ec'); bg.addColorStop(0.65, '#f3e3c6'); bg.addColorStop(1, '#dcc49b');
+      g.fillStyle = bg; g.fillRect(-20, -20, W + 40, H + 40);
+      g.fillStyle = 'rgba(255,255,255,.28)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((i * 137 + 40) % W, 70 + (i * 53) % (H - 140), 9 + i * 4, 0, Math.PI * 2); g.fill(); }
+      /* 左右側牆（梯形陰影） */
+      const sideL = g.createLinearGradient(0, 0, depth, 0); sideL.addColorStop(0, 'rgba(90,60,20,.28)'); sideL.addColorStop(1, 'rgba(90,60,20,0)');
+      g.fillStyle = sideL; g.beginPath(); g.moveTo(0, 0); g.lineTo(depth, depth); g.lineTo(depth, fl - depth * 0.6); g.lineTo(0, H); g.fill();
+      const sideR = g.createLinearGradient(W, 0, W - depth, 0); sideR.addColorStop(0, 'rgba(90,60,20,.28)'); sideR.addColorStop(1, 'rgba(90,60,20,0)');
+      g.fillStyle = sideR; g.beginPath(); g.moveTo(W, 0); g.lineTo(W - depth, depth); g.lineTo(W - depth, fl - depth * 0.6); g.lineTo(W, H); g.fill();
+
+      /* 地板（有透視） */
+      const fTop = fl - depth * 0.6;
+      const fg = g.createLinearGradient(0, fTop, 0, H); fg.addColorStop(0, '#cdb28a'); fg.addColorStop(1, '#e8d6b6');
+      g.fillStyle = fg; g.beginPath(); g.moveTo(cw + 8 + depth * 0.4, fTop); g.lineTo(W - depth, fTop); g.lineTo(W, H); g.lineTo(cw + 8, H); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(120,90,50,.14)'; g.lineWidth = 1;
+      for (let i = 1; i < 8; i++) { const x0 = cw + 8 + depth * 0.4 + (W - depth - cw - 8 - depth * 0.4) * i / 8, x1 = cw + 8 + (W - cw - 8) * i / 8; g.beginPath(); g.moveTo(x0, fTop); g.lineTo(x1, H); g.stroke(); }
+
+      /* 出口（立體箱子） */
+      const cx0 = 8, cy0 = fl - 70 * k;
+      g.fillStyle = '#d6b98c'; g.beginPath(); g.moveTo(cx0, cy0); g.lineTo(cx0 + depth * 0.5, cy0 - depth * 0.45); g.lineTo(cx0 + cw + depth * 0.5, cy0 - depth * 0.45); g.lineTo(cx0 + cw, cy0); g.closePath(); g.fill();
+      const hole = g.createLinearGradient(0, cy0, 0, H); hole.addColorStop(0, '#1e1610'); hole.addColorStop(1, '#4a3a2a');
+      g.fillStyle = '#e7d3b3'; g.fillRect(cx0, cy0, cw, H - cy0);
+      g.fillStyle = hole; g.fillRect(cx0 + 6, cy0 + 6, cw - 12, H - cy0);
+      g.strokeStyle = '#c69542'; g.lineWidth = 3; g.strokeRect(cx0, cy0, cw, H - cy0 + 4);
+      /* 出口的燈：平常慢慢閃，夾到時快閃 */
+      const hot = claw.pop ? 1 : 0;
+      for (let i = 0; i < 5; i++) {
+        const on = hot ? ((Math.floor(now * 10) + i) % 2 === 0) : ((Math.floor(now * 2) + i) % 2 === 0);
+        g.beginPath(); g.arc(cx0 + 10 + i * (cw - 20) / 4, cy0 - 10 * k, 3.2 * Math.max(k, 0.8), 0, Math.PI * 2);
+        g.fillStyle = on ? (hot ? '#fff3a0' : '#ffd34d') : '#b08a46'; g.fill();
+        if (on) { g.beginPath(); g.arc(cx0 + 10 + i * (cw - 20) / 4, cy0 - 10 * k, 7 * Math.max(k, 0.8), 0, Math.PI * 2); g.fillStyle = 'rgba(255,220,90,.25)'; g.fill(); }
+      }
+      g.fillStyle = '#9c7420'; g.font = '700 ' + Math.round(13 * Math.max(k, 0.8)) + 'px Arial,sans-serif'; g.textAlign = 'center';
+      g.fillText('▼ ' + ({ zh: '出口', en: 'EXIT', ja: '出口' }[currentLang] || '出口'), cx0 + cw / 2, cy0 - 20 * k);
+
+      /* 娃娃的影子＋娃娃 */
+      const shadow = (x, y, w, a) => { g.beginPath(); g.ellipse(x, y, w * 0.42, w * 0.09, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(70,45,15,' + a + ')'; g.fill(); };
+      claw.pile.forEach(p => shadow(p.x, p.y - 2, clawPw(p), 0.16));
       claw.pile.forEach(p => clawDrawPlush(p, p.x, p.y, p.rot));
-      claw.falling.forEach(f => clawDrawPlush(f.p, f.x, f.y, f.rot));
-      /* 地板 */
-      g.fillStyle = '#d9c4a0'; g.fillRect(cw + 8, claw.floor, W, H - claw.floor);
-      /* 軌道 */
-      g.fillStyle = '#1d4a3a'; g.fillRect(0, claw.top - 10, W, 10);
+      claw.falling.forEach(f => { if (f.x > cw + 10) shadow(f.x, f.restY - 2, clawPw(f.p) * 0.8, 0.1); clawDrawPlush(f.p, f.x, f.y, f.rot); });
+
+      /* 灰塵 */
+      claw.fx.forEach(f => { if (f.kind !== 'dust') return; g.beginPath(); g.arc(f.x, f.y, f.r * (1 + f.t), 0, Math.PI * 2); g.fillStyle = 'rgba(200,175,135,' + (0.45 * (1 - f.t / f.life)) + ')'; g.fill(); });
+
+      /* 上方軌道和燈條 */
+      const rail = g.createLinearGradient(0, claw.top - 14, 0, claw.top); rail.addColorStop(0, '#2b6a50'); rail.addColorStop(1, '#173a2e');
+      g.fillStyle = rail; g.fillRect(0, claw.top - 14, W, 14);
+      const nb = Math.max(8, Math.round(W / 46));
+      for (let i = 0; i < nb; i++) {
+        const on = claw.pop ? ((i + Math.floor(now * 12)) % 3 === 0) : ((i + Math.floor(now * 1.5)) % 4 === 0);
+        const bx = (i + 0.5) * W / nb, by = claw.top - 21;
+        g.beginPath(); g.arc(bx, by, 3.4, 0, Math.PI * 2); g.fillStyle = on ? '#ffe680' : '#7aa08a'; g.fill();
+        if (on) { g.beginPath(); g.arc(bx, by, 8, 0, Math.PI * 2); g.fillStyle = 'rgba(255,230,120,.28)'; g.fill(); }
+      }
       const cx = claw.x, hx = cx + claw.sway, hy = clawHeadY();
-      g.fillStyle = '#2b6a50'; g.beginPath(); g.roundRect ? g.roundRect(cx - 22 * k, claw.top - 14, 44 * k, 20, 6) : g.rect(cx - 22 * k, claw.top - 14, 44 * k, 20); g.fill();
+      /* 吊車 */
+      const car = g.createLinearGradient(0, claw.top - 16, 0, claw.top + 8); car.addColorStop(0, '#4f9a7a'); car.addColorStop(1, '#1d4a3a');
+      g.fillStyle = car; g.beginPath(); g.roundRect ? g.roundRect(cx - 22 * k, claw.top - 16, 44 * k, 24, 7) : g.rect(cx - 22 * k, claw.top - 16, 44 * k, 24); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(cx - 18 * k, claw.top - 13, 36 * k, 4);
       /* 繩子 */
-      g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, claw.top + 6); g.lineTo(hx, hy - 12 * k); g.stroke();
-      /* 被夾住的娃娃 */
-      if (claw.held) clawDrawPlush(claw.held, hx + claw.heldDx * 0.6, hy + clawPh(claw.held) * 0.9, claw.held.rot * 0.4 + claw.sway * 0.01);
-      /* 夾子 */
+      g.strokeStyle = '#4a4f55'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx, claw.top + 8); g.lineTo(hx, hy - 12 * k); g.stroke();
+      /* 被夾住的娃娃＋地上的影子（越高影子越小越淡） */
+      if (claw.held) {
+        const hh = hy + clawPh(claw.held) * 0.9, dist = Math.max(0, fl - hh), sc = Math.max(0.35, 1 - dist / (H * 1.2));
+        if (hx > cw + 10) shadow(hx + claw.heldDx * 0.6, fl - 2, clawPw(claw.held) * sc, 0.14 * sc);
+        clawDrawPlush(claw.held, hx + claw.heldDx * 0.6, hh, claw.held.rot * 0.4 + claw.sway * 0.01);
+      }
+      /* 夾子（金屬質感） */
       g.save(); g.translate(hx, hy);
-      g.fillStyle = '#c0c6cc'; g.strokeStyle = '#7d868f'; g.lineWidth = 1.5;
+      const metal = g.createLinearGradient(-15 * k, -14 * k, 15 * k, 4 * k); metal.addColorStop(0, '#f2f5f8'); metal.addColorStop(0.45, '#aeb6be'); metal.addColorStop(1, '#6d767f');
+      g.fillStyle = metal; g.strokeStyle = '#59626b'; g.lineWidth = 1.2;
       g.beginPath(); g.ellipse(0, -6 * k, 15 * k, 9 * k, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-5 * k, -10 * k, 5 * k, 2 * k, -0.3, 0, Math.PI * 2); g.fill();
       const ang = 0.15 + claw.open * 0.55;
-      [-1, 1].forEach(sd => {
-        g.save(); g.rotate(sd * ang);
-        g.strokeStyle = '#8f99a3'; g.lineWidth = 5 * k; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sd * 16 * k, 22 * k, sd * 4 * k, 40 * k); g.stroke();
+      [-1, 1, 0].forEach(sd => {   /* 0 是後面那一支，比較暗、比較短，做出三爪的立體感 */
+        g.save(); g.rotate((sd || 0.0001) * ang * (sd ? 1 : 0));
+        const back = sd === 0;
+        g.lineCap = 'round';
+        g.strokeStyle = back ? '#7c858e' : '#59626b'; g.lineWidth = (back ? 4 : 6) * k;
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo((sd || 0.3) * 16 * k, 22 * k * (back ? 0.8 : 1), (sd || 0.1) * 4 * k, (back ? 30 : 40) * k * (back ? 0.6 + claw.open * 0.4 : 1)); g.stroke();
+        if (!back) { g.strokeStyle = '#d7dde3'; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(sd * 1.5 * k, 2 * k); g.quadraticCurveTo(sd * 14 * k, 21 * k, sd * 4.5 * k, 36 * k); g.stroke(); }
         g.restore();
       });
       g.restore();
+
+      /* 夾到時：出口的光芒 */
+      if (claw.pop && !CLAW_REDUCED) {
+        const a = Math.max(0, 1 - claw.pop.t / 1.2), ox = cx0 + cw / 2, oy = cy0;
+        g.save(); g.translate(ox, oy); g.rotate(now * 1.6); g.globalAlpha = 0.5 * a;
+        for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-14 * k, -H); g.lineTo(14 * k, -H); g.closePath(); g.fillStyle = i % 2 ? '#fff3b0' : '#ffd34d'; g.fill(); }
+        g.restore();
+      }
+      /* 彩帶和星星（翻轉的彩帶看起來是立體的） */
+      claw.fx.forEach(f => {
+        if (f.kind === 'dust') return;
+        const fade = Math.min(1, (f.life - f.t) / 0.5);
+        g.save(); g.globalAlpha = fade; g.translate(f.x, f.y); g.rotate(f.rot);
+        if (f.kind === 'star') { g.scale(Math.cos(f.flip) * 0.5 + 0.7, 1); clawStar(g, 0, 0, f.w * 1.1, '#ffd34d'); clawStar(g, 0, 0, f.w * 0.5, '#fff6c8'); }
+        else { const sy = Math.cos(f.flip); g.scale(1, sy); g.fillStyle = f.c; g.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); g.fillStyle = 'rgba(0,0,0,' + (sy < 0 ? 0.18 : 0) + ')'; g.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); }
+        g.restore();
+      });
+      /* 夾到的娃娃從出口彈出來、轉一圈、變大 */
+      if (claw.pop) {
+        const t = Math.min(1, claw.pop.t / 0.95), e = 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);   /* easeOutBack */
+        const ox = cx0 + cw / 2, oy = cy0 + 10, tx = W / 2, ty = H * 0.62;
+        const x = ox + (tx - ox) * e, y = oy + (ty - oy) * e - Math.sin(t * Math.PI) * H * 0.18;
+        const p = claw.pop.p, sp = clawSpriteH(p.t, 160), sc = (0.5 + 1.0 * e) * clawPw(p) / sp.width * 1.9;
+        const spin = Math.cos(t * Math.PI * 2);
+        g.save(); g.translate(x, y);
+        g.beginPath(); g.arc(0, -sp.height * sc * 0.35, sp.width * sc * 0.55, 0, Math.PI * 2);
+        const glow = g.createRadialGradient(0, -sp.height * sc * 0.35, 4, 0, -sp.height * sc * 0.35, sp.width * sc * 0.55);
+        glow.addColorStop(0, 'rgba(255,240,170,.85)'); glow.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = glow; g.fill();
+        g.scale(Math.abs(spin) < 0.08 ? 0.08 * Math.sign(spin || 1) : spin, 1);
+        g.drawImage(sp, -sp.width * sc / 2, -sp.height * sc, sp.width * sc, sp.height * sc);
+        g.restore();
+      }
       /* 玻璃反光 */
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(W * 0.72, 0); g.lineTo(W * 0.8, 0); g.lineTo(W * 0.62, H); g.lineTo(W * 0.56, H); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(W * 0.72, 0); g.lineTo(W * 0.8, 0); g.lineTo(W * 0.62, H); g.lineTo(W * 0.56, H); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.09)'; g.beginPath(); g.moveTo(W * 0.84, 0); g.lineTo(W * 0.86, 0); g.lineTo(W * 0.7, H); g.lineTo(W * 0.68, H); g.fill();
+      g.restore();
+      if (claw.flash > 0) { g.fillStyle = 'rgba(255,250,225,' + (claw.flash * 0.55) + ')'; g.fillRect(0, 0, W, H); }
     }
     function clawDrawPlush(p, x, y, rot) {
       const sp = clawSprite(p.t, 170), w = clawPw(p), h = clawPh(p);
