@@ -136,6 +136,44 @@
     @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
     .game-overlay .game-btn{margin-top:4px;border:0;border-radius:999px;padding:12px 32px;background:var(--gold);color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #9a7232}
     .game-overlay .game-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a7232}
+    /* 蘭獸夾娃娃 */
+    .claw-wrap{max-width:760px;margin:0 auto}
+    .claw-area{position:relative;width:100%;height:400px;margin-top:14px;border:2px solid var(--line);border-radius:20px;overflow:hidden;background:#f6efe2;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+    .claw-area canvas{display:block;width:100%;height:100%}
+    .claw-ctrl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px}
+    .claw-ctrl button{border:0;border-radius:999px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+    .claw-ctrl .mv{width:64px;height:56px;font-size:24px;background:#e6ede4;color:var(--deep)}
+    .claw-ctrl .mv:active{background:#d3e0cf}
+    .claw-ctrl .grab{min-width:130px;height:56px;padding:0 26px;font-size:20px;background:#d9534f;color:#fff;box-shadow:0 4px 0 #a33a36}
+    .claw-ctrl .grab:active{transform:translateY(2px);box-shadow:0 2px 0 #a33a36}
+    .claw-ctrl button:disabled{opacity:.45;cursor:default}
+    .claw-msg{min-height:1.6em;text-align:center;margin:12px 0 0;font-weight:700;color:var(--green);font-size:17px}
+    .claw-msg.miss{color:#a2382b}
+    .claw-book{margin-top:18px;padding:16px 18px;border-radius:18px;background:#f4f8ef;border:1px solid var(--line)}
+    .claw-book h3{margin:0 0 4px;text-align:center;color:var(--deep);font-size:20px}
+    .claw-book .prog{text-align:center;margin:0 0 12px;color:var(--muted);font-size:15px}
+    .claw-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .claw-slot{background:#fff;border-radius:14px;padding:8px 6px;text-align:center;border:2px solid transparent;cursor:default}
+    .claw-slot.got{cursor:pointer}
+    .claw-slot.got:hover{border-color:var(--leaf)}
+    .claw-slot canvas{display:block;margin:0 auto;max-width:100%;max-height:100px;width:auto;height:auto}
+    .claw-slot .pic{height:104px;display:flex;align-items:flex-end;justify-content:center}
+    .claw-slot .nm{font-size:14px;font-weight:700;margin-top:2px}
+    .claw-slot .ct{font-size:12px;color:var(--muted)}
+    .claw-slot:not(.got) .nm{color:#a8b0aa}
+    .claw-prize[hidden]{display:none}
+    .claw-prize{position:absolute;inset:0;z-index:3;display:flex;align-items:center;overflow:auto;justify-content:center;padding:16px;background:rgba(20,40,30,.45)}
+    .claw-prize .card{background:var(--paper);border-radius:22px;max-width:340px;width:100%;padding:14px 18px 14px;margin:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.25);border-top:8px solid var(--c,#2b6a50)}
+    .claw-prize .tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;background:var(--c,#2b6a50)}
+    .claw-prize canvas{display:block;margin:4px auto 0;max-width:210px;max-height:140px;width:auto;height:auto}
+    .claw-prize h4{margin:4px 0 2px;font-size:22px;color:var(--deep)}
+    .claw-prize .ttl{margin:0 0 6px;color:var(--muted);font-size:15px}
+    .claw-prize .motto{margin:0 0 12px;font-size:15px;line-height:1.6}
+    .claw-prize .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    .claw-prize .row button{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:15px}
+    .claw-prize .again{background:var(--gold);color:#fff}
+    .claw-prize .test{background:#e6ede4;color:var(--deep)}
+    @media(max-width:600px){.claw-area{height:400px}.claw-slots{grid-template-columns:repeat(4,1fr);gap:6px}.claw-slot canvas{max-height:70px}.claw-slot .pic{height:74px}.claw-prize canvas{max-height:96px;max-width:150px}.claw-prize .card{padding:12px 14px}.claw-prize h4{font-size:19px}.claw-prize .motto{font-size:14px;margin-bottom:8px}.claw-slot .nm{font-size:12.5px}.claw-ctrl .grab{min-width:110px}}
     /* 排行榜 */
     .run-board-form{margin:14px auto 0;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:#fffdf7;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
     .run-board-form[hidden]{display:none}
@@ -418,6 +456,7 @@
         <button class="adv-tab-btn active" id="tabQuiz" onclick="switchAdvTab('quiz')">知識闖關</button>
         <button class="adv-tab-btn" id="tabCatch" onclick="switchAdvTab('catch')">蘭獸接花</button>
         <button class="adv-tab-btn" id="tabRun" onclick="switchAdvTab('run')">蘭獸跑酷</button>
+        <button class="adv-tab-btn" id="tabClaw" onclick="switchAdvTab('claw')">蘭獸夾娃娃</button>
         <button class="adv-tab-btn" id="tabWallpaper" onclick="switchAdvTab('wallpaper')">蘭獸桌布畫廊</button>
       </div>
 
@@ -486,7 +525,32 @@
         </div>
       </div>
 
-      <!-- 單元 4：蘭獸桌布畫廊 -->
+      <!-- 單元 4：蘭獸夾娃娃 -->
+      <div id="advClaw" class="adv-panel">
+        <div class="claw-wrap">
+          <div style="text-align:center;">
+            <h2 id="clawTitle">🧸 蘭獸夾娃娃</h2>
+            <p id="clawDesc"></p>
+          </div>
+          <div class="claw-area" id="clawArea" tabindex="0" aria-label="蘭獸夾娃娃">
+            <canvas id="clawCanvas"></canvas>
+            <div class="claw-prize" id="clawPrize" hidden></div>
+          </div>
+          <div class="claw-ctrl">
+            <button type="button" class="mv" id="clawLeft" aria-label="左">◀</button>
+            <button type="button" class="grab" id="clawGrab">夾！</button>
+            <button type="button" class="mv" id="clawRight" aria-label="右">▶</button>
+          </div>
+          <p class="claw-msg" id="clawMsg" role="status" aria-live="polite"></p>
+          <div class="claw-book">
+            <h3 id="clawBookTitle">📖 我的蘭獸收集冊</h3>
+            <p class="prog" id="clawProg"></p>
+            <div class="claw-slots" id="clawSlots"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 單元 5：蘭獸桌布畫廊 -->
       <div id="advWallpaper" class="adv-panel">
         <div style="text-align:center;">
           <h2 id="wallTitle">🎨 1920×1080 DIY 電腦桌布畫廊</h2>
@@ -642,6 +706,11 @@
         lblScore: '得分', lblTime: '剩餘時間', lblSec: '秒',
         catchHowTitle: '玩法說明', catchHow: '遊戲時間 60 秒。電腦用滑鼠、手機用手指，左右移動蘭獸。接到蘭花 🌸 加 10 分、水滴 💧 加 5 分，碰到枯葉 🍂 扣 10 分。',
         catchGo: '開始遊戲', catchOver: '⏰ 時間到！', catchFinal: '你的得分', catchPts: '分',
+        tabClaw: '蘭獸夾娃娃', clawTitle: '🧸 蘭獸夾娃娃', clawDesc: '移動夾子、對準娃娃再按「夾！」，把 8 種蘭獸通通收進收集冊吧！（電腦可用 ← → 移動、空白鍵夾）',
+        clawGrab: '夾！', clawLeft: '左', clawRight: '右', clawArea: '蘭獸夾娃娃', clawBook: '📖 我的蘭獸收集冊', clawProg: '已收集 {n} / {t} 種', clawProgDone: '🎉 恭喜集滿全部 {t} 種蘭獸！',
+        clawMiss: ['哎呀，滑掉了！再試一次～', '差一點點！', '沒夾穩，再瞄準一點！', '娃娃溜走了！'], clawEmpty: '夾子空空的…對準娃娃再試試！',
+        clawNew: '新收集！', clawDup: '第 {c} 隻', clawGot: '夾到了！', clawAgain: '再夾一次', clawTest: '測測我是哪一型', clawAll: '🎉 全部 {t} 種都收集到了，你是蘭獸收集大師！', clawLocked: '？？？',
+        clawPlays: '共夾了 {p} 次',
         tabRun: '蘭獸跑酷', runTitle: '蘭獸跑酷', runDesc: '蘭獸一路往前衝！跳過石頭和樹枝，沿路收集蘭花，看你能跑多遠。',
         runHow: '點一下遊戲區（電腦也可以按空白鍵或 ↑）就能跳，躲開障礙、收集蘭花！', runOrchids: '蘭花',
         runCrash: '撞到了！', runOver: '遊戲結束！', runResult: '你跑了 {m} 公尺，收集了 {o} 朵蘭花，得分 {s} 分',
@@ -689,6 +758,11 @@
         lblScore: 'Score', lblTime: 'Time left', lblSec: 's',
         catchHowTitle: 'How to play', catchHow: 'You have 60 seconds. Move Orchidsaur left and right with your mouse or finger. Orchid 🌸 +10, raindrop 💧 +5, dry leaf 🍂 −10.',
         catchGo: 'Start game', catchOver: "⏰ Time's up!", catchFinal: 'Your score', catchPts: 'pts',
+        tabClaw: 'Claw Machine', clawTitle: '🧸 Orchidsaur Claw Machine', clawDesc: 'Move the claw, line it up with a plush and press "Grab!" Can you collect all 8 Orchidsaurs? (On a computer: ← → to move, Space to grab)',
+        clawGrab: 'Grab!', clawLeft: 'Left', clawRight: 'Right', clawArea: 'Orchidsaur claw machine', clawBook: '📖 My Orchidsaur Collection', clawProg: 'Collected {n} / {t}', clawProgDone: '🎉 You collected all {t} Orchidsaurs!',
+        clawMiss: ['Oops, it slipped! Try again~', 'So close!', 'Not a firm grip. Aim a little better!', 'It got away!'], clawEmpty: 'Nothing in the claw… line it up and try again!',
+        clawNew: 'New!', clawDup: 'No. {c}', clawGot: 'Got one!', clawAgain: 'Play again', clawTest: 'Which type am I?', clawAll: '🎉 All {t} collected. You\'re an Orchidsaur master collector!', clawLocked: '???',
+        clawPlays: '{p} tries so far',
         tabRun: 'Orchidsaur Run', runTitle: 'Orchidsaur Run', runDesc: 'Orchidsaur is on the run! Jump over rocks and branches, grab orchids along the way, and see how far you can go.',
         runHow: 'Tap the game (or press Space / ↑) to jump. Dodge the obstacles and collect orchids!', runOrchids: 'Orchids',
         runCrash: 'Ouch!', runOver: 'Game over!', runResult: 'You ran {m} m, collected {o} orchids, and scored {s} points.',
@@ -736,6 +810,11 @@
         lblScore: 'スコア', lblTime: '残り時間', lblSec: '秒',
         catchHowTitle: 'あそびかた', catchHow: '制限時間は60秒。マウス（スマホは指）で蘭獸を左右に動かそう。蘭 🌸 は＋10点、水滴 💧 は＋5点、枯れ葉 🍂 は−10点。',
         catchGo: 'ゲームスタート', catchOver: '⏰ タイムアップ！', catchFinal: 'あなたのスコア', catchPts: '点',
+        tabClaw: '蘭獸クレーンゲーム', clawTitle: '🧸 蘭獸クレーンゲーム', clawDesc: 'アームを動かして、ぬいぐるみにねらいを定めて「つかむ！」。8種類の蘭獸を全部コレクションしよう！（パソコンは ← → で移動、スペースでつかむ）',
+        clawGrab: 'つかむ！', clawLeft: '左', clawRight: '右', clawArea: '蘭獸クレーンゲーム', clawBook: '📖 わたしの蘭獸コレクション', clawProg: '{n} / {t} 種類 コレクション', clawProgDone: '🎉 全 {t} 種類コンプリート！',
+        clawMiss: ['あっ、すべっちゃった！もう一回～', 'おしい！', 'つかみが甘かった！もう少しねらって！', 'にげられた！'], clawEmpty: 'アームはからっぽ…ねらいを定めてもう一回！',
+        clawNew: 'NEW！', clawDup: '{c} 体目', clawGot: 'ゲット！', clawAgain: 'もう一回', clawTest: 'わたしは何タイプ？', clawAll: '🎉 全 {t} 種類そろった！あなたは蘭獸コレクションマスター！', clawLocked: '？？？',
+        clawPlays: 'これまで {p} 回プレイ',
         tabRun: '蘭獸ラン', runTitle: '蘭獸ラン', runDesc: '蘭獸がどんどん走るよ！石や木の枝を飛び越えて、蘭を集めながら、どこまで走れるかな？',
         runHow: 'ゲームエリアをタップ（パソコンはスペースキーか↑キー）でジャンプ。障害物をよけて、蘭を集めよう！', runOrchids: '蘭',
         runCrash: 'ぶつかった！', runOver: 'ゲーム終了！', runResult: '{m} メートル走って、蘭を {o} 本集め、スコアは {s} 点！',
@@ -875,6 +954,7 @@
       document.getElementById('tabWallpaper').textContent = t.tabWallpaper;
       document.getElementById('tabRun').textContent = t.tabRun;
       renderRunText();
+      if (window.clawRenderText) clawRenderText();
 
       document.getElementById('catchTitle').textContent = t.catchTitle;
       document.getElementById('catchDesc').textContent = t.catchDesc;
@@ -1079,12 +1159,14 @@
     function switchAdvTab(tabKey) {
       if (tabKey !== 'catch') endCatchGame('away');
       if (tabKey !== 'run') endRun('away');
-      const TABS = { quiz: ['tabQuiz', 'advQuiz'], catch: ['tabCatch', 'advCatch'], run: ['tabRun', 'advRun'], wallpaper: ['tabWallpaper', 'advWallpaper'] };
+      if (tabKey !== 'claw') clawStop();
+      const TABS = { quiz: ['tabQuiz', 'advQuiz'], catch: ['tabCatch', 'advCatch'], run: ['tabRun', 'advRun'], claw: ['tabClaw', 'advClaw'], wallpaper: ['tabWallpaper', 'advWallpaper'] };
       Object.keys(TABS).forEach(k => {
         document.getElementById(TABS[k][0]).classList.toggle('active', k === tabKey);
         document.getElementById(TABS[k][1]).classList.toggle('active', k === tabKey);
       });
       if (tabKey === 'run') sizeRunCanvas();
+      if (tabKey === 'claw') clawStart();
     }
 
     function loadQuizQuestion() {
@@ -1498,7 +1580,7 @@
     /* 題目優先用後台存的版本（content-loader.js 提供 orchidContent），沒有就讀 content/personality.json */
     addEventListener('DOMContentLoaded', () => {
       (window.orchidContent ? window.orchidContent('personality') : fetch('content/personality.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null))
-        .then(d => { if (d) { PT = d; ptRender(); } }).catch(() => {});
+        .then(d => { if (d) { PT = d; ptRender(); if (window.clawRenderText) clawRenderBook(); } }).catch(() => {});
     });
 
     function ptShuffled(n) { const a = [...Array(n).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -2102,6 +2184,452 @@
       document.getElementById('runBestText').innerHTML = t.runBest.replace('{b}', '<b>' + runLast.best + '</b>');
     }
 
+    /* ===== 蘭獸夾娃娃：8 種天賦類型的蘭獸娃娃，夾到就收進收集冊（存在這台裝置的瀏覽器裡） ===== */
+    var CLAW_KEY = 'orchidsaur-claw-v1';
+    var claw = { on: false, raf: 0, last: 0, W: 0, H: 0, k: 1, cv: null, g: null, sprites: {}, imgs: null, pile: [], falling: [],
+      x: 0, tx: null, vx: 0, dir: 0, sway: 0, swayT: 0, cable: 0, open: 1, state: 'idle', held: null, grip: 0, slipAt: -1, carrySlip: false, msgKey: null, msgVals: null, msgMiss: false, store: null };
+    function clawLoad() { try { claw.store = JSON.parse(localStorage.getItem(CLAW_KEY)) || null; } catch (e) {} if (!claw.store || !claw.store.c) claw.store = { c: {}, p: 0 }; }
+    function clawSave() { try { localStorage.setItem(CLAW_KEY, JSON.stringify(claw.store)); } catch (e) {} }
+    function clawTypes() { return (PT && PT.types) || []; }
+    function clawTxt() { return translations[currentLang] || translations.zh; }
+    function clawFmt(str, o) { return String(str).replace(/\{(\w)\}/g, (m, k) => (k in o ? o[k] : m)); }
+
+    /* 夾娃娃：每種類型用不同姿勢的蘭獸＋自己的道具（保留蘭獸原本的顏色）
+       附著＝站姿抱樹、平衡＝站姿頭頂疊石、吸收＝坐姿撐傘、守護＝坐姿拿盾牌、
+       適應＝趴著戴墨鏡曬太陽、連結＝粉紅蘭獸抱香菇、探索＝低頭找路戴探險帽、再生＝低頭吃草頭上長嫩芽 */
+    var PROP_PAD = { l: 0.26, r: 0.08, t: 0.42, b: 0.03 };
+    var CLAW_POSES = {
+      standing: { src: 'images/sticker/orchidsaur-standing.png', scale: 1 },
+      sitting: { src: 'images/sticker/orchidsaur-sitting.png', scale: 1 },
+      lying: { src: 'images/sticker/orchidsaur-lying.png', scale: 1.3 },
+      pink: { src: 'images/sticker/orchidsaur-pink.png', scale: 1 },
+      grazing: { src: 'images/sticker/orchidsaur-grazing.png', scale: 1.15 }
+    };
+    var CLAW_LOOK = {
+      '附著': 'standing', '平衡': 'standing', '吸收': 'sitting', '守護': 'sitting',
+      '適應': 'lying', '連結': 'pink', '探索': 'grazing', '再生': 'grazing'
+    };
+    function clawPoseOf(t) { return CLAW_LOOK[t.key] || 'standing'; }
+    function clawImg(pose) { return claw.imgs && claw.imgs[pose]; }
+    function clawImgsReady() { return claw.imgs && Object.keys(CLAW_POSES).every(k => claw.imgs[k].complete && claw.imgs[k].naturalWidth); }
+    function clawLoadImgs(cb) {
+      if (!claw.imgs) {
+        claw.imgs = {};
+        Object.keys(CLAW_POSES).forEach(k => { const im = new Image(); im.src = CLAW_POSES[k].src; claw.imgs[k] = im; });
+      }
+      Object.values(claw.imgs).forEach(im => { if (!im.complete) im.addEventListener('load', () => { if (clawImgsReady()) cb(); }, { once: true }); });
+      if (clawImgsReady()) cb();
+    }
+
+    function clawDrawProp(g, key, ox, oy, W, H, color, front) {
+      const P = (x, y) => [ox + x * W, oy + y * H];
+      const u = Math.sqrt(W * H) / 100;
+      const line = (c, w) => { g.strokeStyle = c; g.lineWidth = w * u; g.lineJoin = 'round'; g.lineCap = 'round'; };
+      const ell = (a, b, rx, ry, fill, stroke, sw, rot) => { g.beginPath(); g.ellipse(a, b, rx * u, ry * u, rot || 0, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { line(stroke, sw || 1.2); g.stroke(); } };
+      const rrect = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+      const drop = (a, b) => { g.beginPath(); g.moveTo(a, b - 4 * u); g.quadraticCurveTo(a + 3 * u, b + 1 * u, a, b + 2.5 * u); g.quadraticCurveTo(a - 3 * u, b + 1 * u, a, b - 4 * u); g.fillStyle = '#7cc4f0'; g.fill(); };
+      const sparkle = (a, b, s) => { g.fillStyle = '#ffd34d'; g.beginPath(); for (let i = 0; i < 8; i++) { const r = (i % 2 ? 1.2 : 3) * u * (s || 1), t = i * Math.PI / 4; g[i ? 'lineTo' : 'moveTo'](a + Math.cos(t) * r, b + Math.sin(t) * r); } g.closePath(); g.fill(); };
+      const sun = (a, b) => {
+        g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(a, b, 7 * u, 0, Math.PI * 2); g.fill();
+        for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; g.beginPath(); g.moveTo(a + Math.cos(t) * 9.5 * u, b + Math.sin(t) * 9.5 * u); g.lineTo(a + Math.cos(t) * 13 * u, b + Math.sin(t) * 13 * u); line('#ffc93c', 1.8); g.stroke(); }
+      };
+      const umbrellaTop = (cx, cy) => {
+        g.beginPath(); g.moveTo(cx - 30 * u, cy + 4 * u); g.quadraticCurveTo(cx, cy - 34 * u, cx + 30 * u, cy + 4 * u);
+        for (let i = 2; i >= -2; i--) g.quadraticCurveTo(cx + (i * 12 + 6) * u, cy - 3 * u, cx + (i * 12 - 6) * u, cy + 4 * u);
+        g.closePath(); g.fillStyle = color; g.fill(); line('rgba(0,0,0,.25)', 1); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy - 18 * u); g.quadraticCurveTo(cx - 6 * u, cy - 6 * u, cx - 6 * u, cy + 3 * u); g.moveTo(cx, cy - 18 * u); g.quadraticCurveTo(cx + 6 * u, cy - 6 * u, cx + 6 * u, cy + 3 * u); line('rgba(255,255,255,.55)', 1.2); g.stroke();
+        g.beginPath(); g.arc(cx, cy - 18.5 * u, 1.8 * u, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+      };
+      const umbrellaHandle = (cx, cy, hx, hy) => {
+        g.beginPath(); g.moveTo(cx, cy + 3 * u); g.lineTo(hx, hy); g.quadraticCurveTo(hx - 1 * u, hy + 7 * u, hx - 7 * u, hy + 4 * u); line('#6b4a2b', 2.4); g.stroke();
+      };
+      const glasses = (ex, ey, dir) => {   /* dir：-1 鼻子朝左、1 鼻子朝右 */
+        g.beginPath(); g.moveTo(ex - dir * 3 * u, ey - 1.5 * u); g.lineTo(ex - dir * 17 * u, ey - 3.5 * u); line('#222', 1.5); g.stroke();
+        g.beginPath(); g.moveTo(ex + dir * 3 * u, ey - 2 * u); g.lineTo(ex + dir * 8 * u, ey - 2 * u); line('#222', 1.5); g.stroke();
+        [[ex + dir * 10.5 * u, ey + 0.5 * u, 3.6], [ex, ey + 0.5 * u, 5.6]].forEach(([a, b, r]) => { ell(a, b, r, r * 0.82, '#1d1d1f'); ell(a - r * 0.35 * u, b - r * 0.3 * u, r * 0.32, r * 0.18, 'rgba(255,255,255,.6)', null, 0, -0.5); });
+      };
+      const hat = (hx, hy, tilt) => {
+        g.save(); g.translate(hx, hy); g.rotate(tilt || 0);
+        g.beginPath(); g.ellipse(0, 3 * u, 19 * u, 4.5 * u, -0.12, 0, Math.PI * 2); g.fillStyle = '#c9a26a'; g.fill(); line('#8a6a3c', 1); g.stroke();
+        g.beginPath(); g.moveTo(-11 * u, 2 * u); g.quadraticCurveTo(-10 * u, -13 * u, 0, -13 * u); g.quadraticCurveTo(10 * u, -13 * u, 10 * u, 1 * u); g.closePath(); g.fillStyle = '#d8b47c'; g.fill(); line('#8a6a3c', 1); g.stroke();
+        g.beginPath(); g.moveTo(-10.5 * u, -1 * u); g.lineTo(10 * u, -2 * u); line(color, 3); g.stroke();
+        g.restore();
+      };
+      const backpack = (bx, by) => {
+        rrect(bx - 9 * u, by - 9 * u, 18 * u, 15 * u, 4 * u); g.fillStyle = color; g.fill(); line('rgba(0,0,0,.25)', 1); g.stroke();
+        rrect(bx - 6 * u, by - 1 * u, 12 * u, 6 * u, 2 * u); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
+      };
+      const stones = (bx, by) => {
+        [[0, 0, 10, 4.5, '#9aa3ab'], [1, -7, 8, 4, '#b6bec5'], [0, -13, 6, 3.4, '#8b949c'], [1, -18, 4, 2.8, '#c4cbd1']].forEach(([dx, dy, rx, ry, c]) => ell(bx + dx * u, by + dy * u, rx, ry, c, 'rgba(0,0,0,.2)', 0.8));
+        g.beginPath(); g.moveTo(bx + 1 * u, by - 20 * u); g.quadraticCurveTo(bx, by - 25 * u, bx + 4 * u, by - 28 * u); line('#4f9a4a', 1.2); g.stroke();
+        ell(bx + 5 * u, by - 28 * u, 3, 1.6, '#6cbf5f', null, 0, -0.6);
+      };
+      const mushroom = (mx, my) => {
+        g.beginPath(); g.moveTo(mx - 7 * u, my + 4 * u); g.quadraticCurveTo(mx - 9 * u, my + 26 * u, mx - 5 * u, my + 30 * u); g.lineTo(mx + 6 * u, my + 30 * u); g.quadraticCurveTo(mx + 10 * u, my + 26 * u, mx + 7 * u, my + 4 * u); g.closePath();
+        g.fillStyle = '#fbf0dc'; g.fill(); line('#c9b48f', 1); g.stroke();
+        g.beginPath(); g.moveTo(mx - 20 * u, my + 5 * u); g.quadraticCurveTo(mx - 19 * u, my - 17 * u, mx, my - 18 * u); g.quadraticCurveTo(mx + 19 * u, my - 17 * u, mx + 20 * u, my + 5 * u); g.quadraticCurveTo(mx, my + 9 * u, mx - 20 * u, my + 5 * u);
+        g.fillStyle = '#e0473f'; g.fill(); line('#a72f29', 1); g.stroke();
+        [[-10, -6, 3.2], [2, -11, 2.6], [11, -3, 3], [-2, 0, 2.2], [-15, 1, 1.8]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(mx + dx * u, my + dy * u, r * u, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); });
+      };
+      const shield = (sx, sy) => {
+        const path = (s) => { g.beginPath(); g.moveTo(sx, sy - 18 * s * u); g.quadraticCurveTo(sx + 9 * s * u, sy - 14 * s * u, sx + 15 * s * u, sy - 15 * s * u); g.quadraticCurveTo(sx + 16 * s * u, sy + 6 * s * u, sx, sy + 18 * s * u); g.quadraticCurveTo(sx - 16 * s * u, sy + 6 * s * u, sx - 15 * s * u, sy - 15 * s * u); g.quadraticCurveTo(sx - 9 * s * u, sy - 14 * s * u, sx, sy - 18 * s * u); g.closePath(); };
+        path(1); g.fillStyle = '#e3b54a'; g.fill(); line('#9c7420', 1); g.stroke();
+        path(0.8); g.fillStyle = color; g.fill();
+        g.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 3 : 7) * u, a = -Math.PI / 2 + i * Math.PI / 5; g[i ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * r, sy - 1 * u + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffe08a'; g.fill();
+      };
+      const sprout = (bx, by) => {
+        g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx - 3 * u, by - 12 * u, bx + 1 * u, by - 22 * u); line('#4f9a4a', 2); g.stroke();
+        const leaf = (x, y, rx, ry, rot) => { g.beginPath(); g.ellipse(x, y, rx * u, ry * u, rot, 0, Math.PI * 2); g.fillStyle = '#7ccb68'; g.fill(); line('#4f9a4a', 0.8); g.stroke(); };
+        leaf(bx - 7 * u, by - 22 * u, 8, 4, 0.45); leaf(bx + 8 * u, by - 24 * u, 8.5, 4.2, -0.45);
+      };
+      const tree = (tx, ty) => {
+        g.beginPath(); g.moveTo(tx - 5 * u, ty); g.lineTo(tx - 7 * u, ty + 58 * u); g.lineTo(tx + 7 * u, ty + 58 * u); g.lineTo(tx + 5 * u, ty); g.closePath();
+        g.fillStyle = '#9b6b43'; g.fill(); line('#6e4a2c', 1); g.stroke();
+        for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(tx - 4 * u + (i % 3) * 3.5 * u, ty + 6 * u + i * 8.5 * u); g.lineTo(tx - 3 * u + (i % 3) * 3.5 * u, ty + 11 * u + i * 8.5 * u); line('#7a5233', 0.9); g.stroke(); }
+        [[0, -6, 10], [-8, -1, 7.5], [8, -2, 8]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(tx + dx * u, ty + dy * u, r * u, 0, Math.PI * 2); g.fillStyle = '#5fa85a'; g.fill(); });
+        g.beginPath(); g.arc(tx - 2 * u, ty - 9 * u, 4 * u, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.18)'; g.fill();
+      };
+
+      g.save();
+      if (key === '附著' && front) tree(...P(0.06, 0.38));
+      if (key === '平衡' && front) stones(...P(0.305, -0.005));
+      if (key === '吸收') {
+        const [cx, cy] = P(0.2, -0.3), [hx, hy] = P(0.27, 0.34);
+        if (!front) umbrellaTop(cx, cy);
+        else { umbrellaHandle(cx, cy, hx, hy); drop(...P(0.55, -0.05)); drop(...P(0.62, 0.12)); drop(...P(-0.14, 0.02)); }
+      }
+      if (key === '守護' && front) shield(...P(0.22, 0.66));
+      if (key === '適應' && front) { glasses(...P(0.13, 0.43), -1); sun(...P(0.36, -0.12)); }
+      if (key === '連結' && front) mushroom(...P(0.06, 0.38));
+      if (key === '探索' && front) { hat(...P(0.1, 0.56), 0.35); backpack(...P(0.62, 0.3)); }
+      if (key === '再生' && front) { sprout(...P(0.1, 0.56)); sparkle(...P(0.32, 0.4)); sparkle(...P(-0.06, 0.38), 0.8); sparkle(...P(0.26, 0.62), 0.7); }
+      g.restore();
+    }
+    var CLAW_PROPS = ['附著', '吸收', '適應', '探索', '平衡', '連結', '守護', '再生'];
+    function clawSprite(type, size, locked) {
+      const key = (locked ? 'L' : type.key) + '@' + size;
+      if (claw.sprites[key]) return claw.sprites[key];
+      const img = clawImg(clawPoseOf(type)), W = size, H = Math.round(size * img.naturalHeight / img.naturalWidth);
+      const c = document.createElement('canvas');
+      c.width = Math.round(W * (1 + PROP_PAD.l + PROP_PAD.r)); c.height = Math.round(H * (1 + PROP_PAD.t + PROP_PAD.b));
+      const g = c.getContext('2d'), ox = Math.round(W * PROP_PAD.l), oy = Math.round(H * PROP_PAD.t);
+      if (locked) {   /* 還沒收集：灰色剪影 */
+        g.drawImage(img, ox, oy, W, H);
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c9d0ca'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
+      } else if (CLAW_PROPS.includes(type.key)) {
+        clawDrawProp(g, type.key, ox, oy, W, H, type.color, false);
+        g.drawImage(img, ox, oy, W, H);
+        clawDrawProp(g, type.key, ox, oy, W, H, type.color, true);
+      } else {   /* 後台新增的其他類型：用小徽章 */
+        g.drawImage(img, ox, oy, W, H);
+        const r = W * 0.13, bx = ox + W * 0.62, by = oy + H * 0.64;
+        g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fillStyle = type.color || '#2b6a50'; g.fill();
+        g.font = Math.round(r * 1.2) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(type.icon || '🌸', bx, by + 1);
+      }
+      claw.sprites[key] = c;
+      return c;
+    }
+    function clawPickType() {   /* 還沒收集到的類型稍微容易出現 */
+      const ts = clawTypes(), w = ts.map(t => (claw.store.c[t.key] ? 1 : 1.6));
+      let r = Math.random() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < ts.length; i++) { r -= w[i]; if (r <= 0) return ts[i]; }
+      return ts[ts.length - 1];
+    }
+    function clawLayout() {
+      const area = document.getElementById('clawArea'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = area.clientWidth, H = area.clientHeight;
+      if (!W || !H) return false;
+      const changed = W !== claw.W || H !== claw.H;
+      claw.W = W; claw.H = H; claw.k = Math.max(0.55, Math.min(1, W / 640));
+      claw.cv.width = Math.round(W * dpr); claw.cv.height = Math.round(H * dpr);
+      claw.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      claw.pw = Math.round(Math.max(62, Math.min(86, W * 0.15))); claw.chuteW = Math.round(Math.max(64, 104 * claw.k)); claw.n = W < 520 ? 6 : 11;
+      claw.top = 30; claw.floor = H - 16; claw.pileL = claw.chuteW + 34 * claw.k; claw.pileR = W - 14;
+      if (changed) {
+        claw.sprites = {};
+        if (!claw.x) claw.x = W * 0.55;
+        claw.x = Math.min(Math.max(claw.x, claw.chuteW / 2 + 14), W - 30);
+        claw.pile = []; for (let i = 0; i < claw.n; i++) clawAddPlush(i);
+      }
+      return true;
+    }
+    function clawAddPlush(i) {
+      const n = claw.n || 11, span = claw.pileR - claw.pileL - claw.pw;
+      const row = i === undefined ? (Math.random() < 0.5 ? 0 : 1) : (i % 2);
+      const slot = i === undefined ? Math.random() : (Math.floor(i / 2) + (row ? 0.5 : 0)) / Math.ceil(n / 2);
+      const x = claw.pileL + claw.pw / 2 + Math.max(0, Math.min(1, slot + (Math.random() - 0.5) * 0.08)) * span;
+      const y = claw.floor - row * claw.pw * 0.42 - Math.random() * 6;
+      claw.pile.push({ t: clawPickType(), x: x, y: y, rot: (Math.random() - 0.5) * 0.5 });
+      claw.pile.sort((a, b) => a.y - b.y);
+    }
+    function clawSpriteH(t, h, locked) {   /* 讓不同姿勢在收集冊、卡片裡看起來差不多大 */
+      const im = clawImg(clawPoseOf(t)), r = im.naturalHeight / im.naturalWidth;
+      return clawSprite(t, Math.round(Math.min(h * 1.9, h / r)), locked);
+    }
+    function clawPw(p) { return claw.pw * (CLAW_POSES[clawPoseOf(p.t)] || { scale: 1 }).scale; }
+    function clawPh(p) { const im = clawImg(clawPoseOf(p.t)); return clawPw(p) * (im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1); }
+
+    function clawStart() {
+      if (claw.on) return;
+      const panel = document.getElementById('advClaw');
+      if (!panel.classList.contains('active')) return;
+      claw.cv = claw.cv || document.getElementById('clawCanvas');
+      claw.g = claw.g || claw.cv.getContext('2d');
+      if (!claw.store) clawLoad();
+      const ready = () => {
+        if (!clawTypes().length || !clawImgsReady()) return false;
+        if (!clawLayout()) return false;
+        claw.on = true; claw.last = performance.now(); claw.raf = requestAnimationFrame(clawTick);
+        clawRenderText(); return true;
+      };
+      if (ready()) return;
+      clawLoadImgs(() => { ready(); clawRenderBook(); });
+      if (!PT && window.orchidContent) window.orchidContent('personality').then(d => { if (!PT && d) { PT = d; ptRender(); } ready(); }).catch(() => {});
+      setTimeout(() => { if (!claw.on) ready(); }, 400);
+    }
+    function clawStop() {
+      claw.on = false; cancelAnimationFrame(claw.raf); claw.dir = 0; claw.tx = null;
+      if (claw.held || claw.state !== 'idle') { if (claw.held) claw.pile.push(claw.held); claw.held = null; claw.state = 'idle'; claw.cable = 0; claw.open = 1; claw.pile.sort((a, b) => a.y - b.y); }
+    }
+    function clawSay(key, vals, miss) { claw.msgKey = key; claw.msgVals = vals || {}; claw.msgMiss = !!miss; clawShowMsg(); }
+    function clawShowMsg() {
+      const m = document.getElementById('clawMsg'), t = clawTxt();
+      if (!claw.msgKey) { m.textContent = ''; m.className = 'claw-msg'; return; }
+      let s = t[claw.msgKey]; if (Array.isArray(s)) s = s[claw.msgVals.i % s.length];
+      m.textContent = clawFmt(s, claw.msgVals); m.className = 'claw-msg' + (claw.msgMiss ? ' miss' : '');
+    }
+    function clawBusy() { return claw.state !== 'idle' || !document.getElementById('clawPrize').hidden; }
+    function clawGrab() {
+      if (!claw.on || clawBusy()) return;
+      claw.dir = 0; claw.tx = null; claw.state = 'down'; claw.store.p++; clawSave();
+      clawSay(null); document.getElementById('clawGrab').disabled = true;
+      /* 往下找：夾子正下方最高的娃娃 */
+      const cx = claw.x + claw.sway;
+      let best = null;
+      claw.pile.forEach(p => { if (Math.abs(p.x - cx) < clawPw(p) * 0.5 && (!best || p.y - clawPh(p) < best.y - clawPh(best))) best = p; });
+      claw.target = best;
+      claw.downTo = (best ? best.y - clawPh(best) * 0.85 : claw.floor - 18) - claw.top - 26 * claw.k;
+    }
+
+    function clawTick(now) {
+      if (!claw.on) return;
+      const dt = Math.min(0.05, (now - claw.last) / 1000); claw.last = now;
+      const k = claw.k, minX = claw.chuteW / 2 + 14, maxX = claw.W - 30;
+      claw.swayT += dt;
+      if (claw.state === 'idle') {
+        let v = claw.dir * 230 * k;
+        if (claw.tx !== null && !claw.dir) { const d = claw.tx - claw.x; v = Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(230 * k, Math.abs(d) * 8); if (!v) claw.tx = null; }
+        const nx = Math.min(maxX, Math.max(minX, claw.x + v * dt));
+        claw.vx = (nx - claw.x) / Math.max(dt, 0.001); claw.x = nx;
+      } else claw.vx = 0;
+      /* 夾子會晃：移動時晃得多，停下來後慢慢穩定（等它穩了再夾比較準） */
+      claw.swayV = (claw.swayV || 0) + (-claw.sway * 30 - (claw.swayV || 0) * 2.2 - claw.vx * 0.9) * dt;
+      claw.sway += claw.swayV * dt;
+      claw.sway = Math.max(-26 * k, Math.min(26 * k, claw.sway));
+
+      if (claw.state === 'down') {
+        claw.cable += 230 * k * dt; claw.open = Math.min(1, claw.open + dt * 3);
+        if (claw.cable >= claw.downTo) { claw.cable = claw.downTo; claw.state = 'close'; claw.timer = 0; }
+      } else if (claw.state === 'close') {
+        claw.timer += dt; claw.open = Math.max(0, 1 - claw.timer / 0.4);
+        if (claw.timer >= 0.5) {
+          const cx = claw.x + claw.sway, p = claw.target;
+          const off = p ? Math.abs(cx - p.x) / (clawPw(p) / 2.2) : 9;
+          if (p && off < 0.95) {
+            claw.held = p; claw.pile.splice(claw.pile.indexOf(p), 1);
+            claw.grip = 1 - off;
+            /* 抓得越正越穩：正中間約 8 成撐得住，偏一點就很容易滑掉 */
+            const keep = Math.max(0.05, Math.min(0.8, 1.05 * claw.grip - 0.2));
+            claw.slipAt = Math.random() < keep ? -1 : 0.25 + Math.random() * 0.6;
+            claw.carrySlip = Math.random() < (claw.grip > 0.75 ? 0.08 : 0.3);
+            claw.heldDx = p.x - cx;
+          } else claw.held = null;
+          claw.state = 'up';
+        }
+      } else if (claw.state === 'up') {
+        claw.cable -= 170 * k * dt;
+        const prog = 1 - claw.cable / claw.downTo;
+        if (claw.held && claw.slipAt >= 0 && prog >= claw.slipAt) { clawDrop(false); clawSay('clawMiss', { i: Math.floor(Math.random() * 4) }, true); }
+        if (claw.cable <= 0) {
+          claw.cable = 0;
+          if (claw.held) { claw.state = 'carry'; claw.carryAt = claw.carrySlip ? 0.3 + Math.random() * 0.5 : -1; claw.carryFrom = claw.x; }
+          else { if (!claw.msgKey) clawSay('clawEmpty', {}, true); clawDone(); }
+        }
+      } else if (claw.state === 'carry') {
+        const target = claw.chuteW / 2 + 12;
+        claw.x = Math.max(target, claw.x - 200 * k * dt);
+        const prog = (claw.carryFrom - claw.x) / Math.max(1, claw.carryFrom - target);
+        if (claw.carryAt >= 0 && prog >= claw.carryAt && claw.held) { clawDrop(false); clawSay('clawMiss', { i: 1 + Math.floor(Math.random() * 3) }, true); }
+        if (claw.x <= target) { claw.state = 'release'; claw.timer = 0; }
+      } else if (claw.state === 'release') {
+        claw.timer += dt; claw.open = Math.min(1, claw.timer / 0.3);
+        if (claw.timer > 0.15 && claw.held) clawDrop(true);
+        if (claw.timer > 0.4 && !claw.falling.length) clawDone();
+      }
+      /* 掉落中的娃娃 */
+      for (let i = claw.falling.length - 1; i >= 0; i--) {
+        const f = claw.falling[i];
+        f.vy += 1500 * k * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+        const inChute = f.x < claw.chuteW + 10;
+        const ground = inChute ? claw.H + clawPh(f.p) : f.restY;
+        if (f.y >= ground) {
+          claw.falling.splice(i, 1);
+          if (inChute) clawWin(f.p);
+          else { f.p.y = f.restY; f.p.x = f.x; f.p.rot = (Math.random() - 0.5) * 0.5; claw.pile.push(f.p); claw.pile.sort((a, b) => a.y - b.y); }
+        }
+      }
+      clawDraw();
+      claw.raf = requestAnimationFrame(clawTick);
+    }
+    function clawHeadY() { return claw.top + 26 * claw.k + claw.cable; }
+    function clawDrop(toChute) {
+      const p = claw.held; if (!p) return;
+      claw.held = null;
+      const x = claw.x + claw.sway + (toChute ? 0 : claw.heldDx * 0.5);
+      const inChute = x < claw.chuteW + 10;
+      const px = inChute ? x : Math.min(claw.pileR - claw.pw / 2, Math.max(claw.pileL + claw.pw / 2, x));
+      claw.falling.push({ p: p, x: px, y: clawHeadY() + clawPh(p) * 0.9, vy: 0, vr: (Math.random() - 0.5) * 3, rot: p.rot, restY: claw.floor - Math.random() * clawPh(p) * 0.35 });
+    }
+    function clawDone() { claw.state = 'idle'; claw.open = 1; document.getElementById('clawGrab').disabled = false; }
+    function clawWin(p) {
+      const t = p.t, c = claw.store.c, first = !c[t.key];
+      c[t.key] = (c[t.key] || 0) + 1; clawSave();
+      clawSay('clawGot');
+      clawAddPlush();
+      clawRenderBook();
+      const all = clawTypes().every(x => c[x.key]);
+      clawShowPrize(t, first ? 'new' : 'dup', first && all);
+    }
+    function clawShowPrize(t, mode, allNow) {
+      const box = document.getElementById('clawPrize'), tx = clawTxt(), cnt = claw.store.c[t.key] || 0;
+      box.innerHTML = '';
+      const card = document.createElement('div'); card.className = 'card'; card.style.setProperty('--c', t.color);
+      const tag = document.createElement('span'); tag.className = 'tag';
+      tag.textContent = mode === 'new' ? tx.clawNew : mode === 'dup' ? clawFmt(tx.clawDup, { c: cnt }) : '×' + cnt;
+      const cv = document.createElement('canvas'); const big = clawSpriteH(t, 200);
+      cv.width = big.width; cv.height = big.height; cv.getContext('2d').drawImage(big, 0, 0);
+      const h4 = document.createElement('h4'); h4.textContent = (t.icon ? t.icon + ' ' : '') + ptPick(t.name);
+      const ttl = document.createElement('p'); ttl.className = 'ttl'; ttl.textContent = ptPick(t.title);
+      const motto = document.createElement('p'); motto.className = 'motto'; motto.textContent = allNow ? clawFmt(tx.clawAll, { t: clawTypes().length }) : ptPick(t.motto);
+      const row = document.createElement('div'); row.className = 'row';
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'again'; again.textContent = tx.clawAgain;
+      again.onclick = () => { box.hidden = true; document.getElementById('clawArea').focus({ preventScroll: true }); };
+      const test = document.createElement('button'); test.type = 'button'; test.className = 'test'; test.textContent = tx.clawTest;
+      test.onclick = () => { box.hidden = true; go('test'); };
+      row.append(again, test);
+      card.append(tag, cv, h4, ttl, motto, row);
+      box.appendChild(card); box.hidden = false; again.focus({ preventScroll: true });
+    }
+    function clawRenderBook() {
+      const box = document.getElementById('clawSlots'), tx = clawTxt(), ts = clawTypes();
+      if (!ts.length || !clawImgsReady()) return;
+      if (!claw.store) clawLoad();
+      box.innerHTML = '';
+      let n = 0;
+      ts.forEach(t => {
+        const cnt = claw.store.c[t.key] || 0; if (cnt) n++;
+        const d = document.createElement('div'); d.className = 'claw-slot' + (cnt ? ' got' : '');
+        const cv = document.createElement('canvas'); const sp = clawSpriteH(t, 120, !cnt);
+        cv.width = sp.width; cv.height = sp.height; cv.getContext('2d').drawImage(sp, 0, 0);
+        if (!cnt) cv.style.opacity = '.55';
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = cnt ? ptPick(t.name) : tx.clawLocked;
+        const ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = cnt ? '×' + cnt : '';
+        const pic = document.createElement('div'); pic.className = 'pic'; pic.appendChild(cv);
+        d.append(pic, nm, ct);
+        if (cnt) { d.tabIndex = 0; d.setAttribute('role', 'button'); d.onclick = () => { if (claw.state === 'idle') clawShowPrize(t, 'view'); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.onclick(); } }; }
+        box.appendChild(d);
+      });
+      const done = n === ts.length;
+      document.getElementById('clawProg').textContent = clawFmt(done ? tx.clawProgDone : tx.clawProg, { n: n, t: ts.length }) + (claw.store.p ? '　·　' + clawFmt(tx.clawPlays, { p: claw.store.p }) : '');
+    }
+    window.clawRenderText = function () {
+      const t = clawTxt();
+      document.getElementById('tabClaw').textContent = t.tabClaw;
+      document.getElementById('clawTitle').textContent = t.clawTitle;
+      document.getElementById('clawDesc').textContent = t.clawDesc;
+      document.getElementById('clawGrab').textContent = t.clawGrab;
+      document.getElementById('clawLeft').setAttribute('aria-label', t.clawLeft);
+      document.getElementById('clawRight').setAttribute('aria-label', t.clawRight);
+      document.getElementById('clawArea').setAttribute('aria-label', t.clawArea);
+      document.getElementById('clawBookTitle').textContent = t.clawBook;
+      if (!claw.store) clawLoad();
+      clawLoadImgs(clawRenderBook);
+      clawShowMsg(); clawRenderBook();
+    };
+
+    function clawDraw() {
+      const g = claw.g, W = claw.W, H = claw.H, k = claw.k;
+      g.clearRect(0, 0, W, H);
+      /* 機台背景 */
+      const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff7ea'); bg.addColorStop(1, '#f1e4cc'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((i * 137) % W, 60 + (i * 53) % (H - 120), 10 + i * 4, 0, Math.PI * 2); g.fill(); }
+      /* 出口 */
+      const cw = claw.chuteW;
+      g.fillStyle = '#e7d3b3'; g.fillRect(8, claw.floor - 70 * k, cw, H);
+      g.fillStyle = '#3c2f22'; g.fillRect(14, claw.floor - 64 * k, cw - 12, H);
+      g.strokeStyle = '#c69542'; g.lineWidth = 4; g.strokeRect(8, claw.floor - 70 * k, cw, H);
+      g.fillStyle = '#c69542'; g.font = '700 ' + Math.round(14 * Math.max(k, 0.8)) + 'px Arial,sans-serif'; g.textAlign = 'center';
+      g.fillText('▼ ' + ({ zh: '出口', en: 'EXIT', ja: '出口' }[currentLang] || '出口'), 8 + cw / 2, claw.floor - 78 * k);
+      /* 娃娃堆 */
+      claw.pile.forEach(p => clawDrawPlush(p, p.x, p.y, p.rot));
+      claw.falling.forEach(f => clawDrawPlush(f.p, f.x, f.y, f.rot));
+      /* 地板 */
+      g.fillStyle = '#d9c4a0'; g.fillRect(cw + 8, claw.floor, W, H - claw.floor);
+      /* 軌道 */
+      g.fillStyle = '#1d4a3a'; g.fillRect(0, claw.top - 10, W, 10);
+      const cx = claw.x, hx = cx + claw.sway, hy = clawHeadY();
+      g.fillStyle = '#2b6a50'; g.beginPath(); g.roundRect ? g.roundRect(cx - 22 * k, claw.top - 14, 44 * k, 20, 6) : g.rect(cx - 22 * k, claw.top - 14, 44 * k, 20); g.fill();
+      /* 繩子 */
+      g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, claw.top + 6); g.lineTo(hx, hy - 12 * k); g.stroke();
+      /* 被夾住的娃娃 */
+      if (claw.held) clawDrawPlush(claw.held, hx + claw.heldDx * 0.6, hy + clawPh(claw.held) * 0.9, claw.held.rot * 0.4 + claw.sway * 0.01);
+      /* 夾子 */
+      g.save(); g.translate(hx, hy);
+      g.fillStyle = '#c0c6cc'; g.strokeStyle = '#7d868f'; g.lineWidth = 1.5;
+      g.beginPath(); g.ellipse(0, -6 * k, 15 * k, 9 * k, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      const ang = 0.15 + claw.open * 0.55;
+      [-1, 1].forEach(sd => {
+        g.save(); g.rotate(sd * ang);
+        g.strokeStyle = '#8f99a3'; g.lineWidth = 5 * k; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sd * 16 * k, 22 * k, sd * 4 * k, 40 * k); g.stroke();
+        g.restore();
+      });
+      g.restore();
+      /* 玻璃反光 */
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(W * 0.72, 0); g.lineTo(W * 0.8, 0); g.lineTo(W * 0.62, H); g.lineTo(W * 0.56, H); g.fill();
+    }
+    function clawDrawPlush(p, x, y, rot) {
+      const sp = clawSprite(p.t, 170), w = clawPw(p), h = clawPh(p);
+      const g = claw.g; g.save(); g.translate(x, y - h / 2); g.rotate(rot || 0);
+      g.drawImage(sp, -w / 2 - w * PROP_PAD.l, -h / 2 - h * PROP_PAD.t, w * (1 + PROP_PAD.l + PROP_PAD.r), h * (1 + PROP_PAD.t + PROP_PAD.b)); g.restore();
+    }
+
+    /* 操作：按住 ◀ ▶ 移動、按「夾！」；電腦用 ← → 和空白鍵；也可以在機台裡點一下或拖曳，夾子會移過去 */
+    (function () {
+      const hold = (id, d) => {
+        const b = document.getElementById(id);
+        const on = e => { e.preventDefault(); if (!clawBusy()) { claw.dir = d; claw.tx = null; } };
+        const off = () => { if (claw.dir === d) claw.dir = 0; };
+        b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+        b.addEventListener('contextmenu', e => e.preventDefault());
+      };
+      hold('clawLeft', -1); hold('clawRight', 1);
+      document.getElementById('clawGrab').addEventListener('click', clawGrab);
+      const area = document.getElementById('clawArea');
+      const aim = e => { if (clawBusy() || !claw.on) return; const r = area.getBoundingClientRect(); claw.tx = e.clientX - r.left; };
+      area.addEventListener('pointerdown', e => { if (e.target.closest('.claw-prize')) return; aim(e); area.focus({ preventScroll: true }); area._drag = true; });
+      area.addEventListener('pointermove', e => { if (area._drag) aim(e); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => area.addEventListener(ev, () => { area._drag = false; }));
+      const active = () => claw.on && document.getElementById('adventure').classList.contains('active') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+      addEventListener('keydown', e => {
+        if (!active()) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (!clawBusy()) { claw.dir = e.key === 'ArrowLeft' ? -1 : 1; claw.tx = null; } }
+        else if ((e.key === ' ' || e.key === 'Enter') && document.getElementById('clawPrize').hidden && !/^(BUTTON|A)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); clawGrab(); }
+      });
+      addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') claw.dir = 0; });
+      addEventListener('resize', () => { if (claw.on) clawLayout(); });
+    })();
+
     /* ===== 蘭獸跑酷排行榜：玩完可以留暱稱上榜（同一個暱稱只算最高分） ===== */
     var runBoardTop = [], runPending = null, runBoardMsgState = null, runBoardOff = false;
     var NICK_KEY = 'orchidsaur-run-nick';
@@ -2210,12 +2738,13 @@
         last = 'home';
       }
 
-      if (id !== 'adventure') { endCatchGame('away'); endRun('away'); }
+      if (id !== 'adventure') { endCatchGame('away'); endRun('away'); clawStop(); }
       if (id === 'test' && !document.getElementById('test').classList.contains('active') && document.getElementById('ptQuiz').hidden) ptShow('ptCover');
       document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === id));
       document.querySelectorAll('nav button').forEach((x, i) => { if (order[i]) x.classList.toggle('active', order[i] === id); });
       scrollTo(0, 0);
       if (id === 'journey' && journeyMap) setTimeout(() => journeyMap.invalidateSize(), 50);
+      if (id === 'adventure' && document.getElementById('advClaw').classList.contains('active')) setTimeout(clawStart, 30);
       if (push) location.hash = id;
     }
 
